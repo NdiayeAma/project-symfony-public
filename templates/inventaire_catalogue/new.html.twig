@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Inventaire Catalogue - REUP{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h3 mb-0">Ajouter un nouvel inventaire catalogue</h1>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="evenement">Événement</label>
+                            <select name="evenement" id="evenement" class="form-control" required>
+                                <option value="">Sélectionner un événement</option>
+                                {% for evenement in evenements %}
+                                    <option value="{{ evenement.id }}" {% if evenement_preselectionne and evenement_preselectionne.id == evenement.id %}selected{% endif %}>
+                                        {{ evenement.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="hall">Hall</label>
+                            <select name="hall" id="hall" class="form-control" required>
+                                <option value="">Sélectionner un hall</option>
+                                {% for hall in halls %}
+                                    <option value="{{ hall.id }}">{{ hall.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="localisation">Localisation</label>
+                            <input type="text" name="localisation" id="localisation" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="titre">Titre</label>
+                            <input type="text" name="titre" id="titre" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="quantiteDebut">Quantité Début</label>
+                            <input type="number" name="quantiteDebut" id="quantiteDebut" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="quantiteFin">Quantité Fin</label>
+                            <input type="number" name="quantiteFin" id="quantiteFin" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a href="{{ path('app_inventaire_catalogue') }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const evenementSelect = document.getElementById('evenement');
+    const hallSelect = document.getElementById('hall');
+    
+    evenementSelect.addEventListener('change', function() {
+        const evenementId = this.value;
+        
+        // Réinitialiser le select des halls
+        hallSelect.innerHTML = '<option value="">Sélectionner un hall</option>';
+        
+        if (evenementId) {
+            // Faire une requête AJAX pour récupérer les halls de l'événement
+            fetch(`/api/evenement/${evenementId}/halls`)
+                .then(response => response.json())
+                .then(halls => {
+                    halls.forEach(hall => {
+                        const option = document.createElement('option');
+                        option.value = hall.id;
+                        option.textContent = hall.nom;
+                        hallSelect.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Erreur lors de la récupération des halls:', error));
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %} 

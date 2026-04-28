@@ -1,0 +1,673 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivi Journalier des Stands{% endblock %}
+
+{% block body %}
+    <head>
+        <script>
+            // Attendez que le DOM soit entièrement chargé
+            document.addEventListener("DOMContentLoaded", function() {
+                // Sélectionner le message flash par son ID
+                var flashMessage = document.getElementById("flash-message");
+
+                // Si le message existe
+                if (flashMessage) {
+                    // Après 3 secondes (3000 ms), on le fait disparaître avec une animation de fondu
+                    setTimeout(function() {
+                        flashMessage.style.transition = "opacity 1s ease-out"; // Animation de fondu
+                        flashMessage.style.opacity = "0";
+                        // Après 1 seconde, on le cache définitivement
+                        setTimeout(function() {
+                            flashMessage.style.display = "none";
+                        }, 1000);
+                    }, 3000); // Le message disparait après 3 secondes
+                }
+            });
+        </script>
+    </head>
+    <div class="container mt-4">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" id="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h1 class="card-title h4 mb-3">Suivi Journalier des Stands</h1>
+
+                <form id="suiviForm" class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="client" class="form-label">Client</label>
+                        <select name="client" id="client" class="form-select">
+                            <option value="">Sélectionnez un client</option>
+                            {% for client in clients %}
+                                <option value="{{ client.id }}" {% if selectedClient == client.id %}selected{% endif %}>{{ client.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="evenement" class="form-label">Événement</label>
+                        <select name="evenement" id="evenement" class="form-select" {% if not selectedClient %}disabled{% endif %}>
+                            <option value="">Sélectionnez un événement</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="hall" class="form-label">Hall</label>
+                        <select name="hall" id="hall" class="form-select" {% if not selectedEvenement %}disabled{% endif %}>
+                            <option value="">Sélectionnez un hall</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div id="tableauControls" class="row align-items-end gx-2 gy-2" style="display: none;">
+            <div class="col-md-4 mb-2 mb-md-0">
+                <input id="searchStand" type="search" class="form-control" placeholder="Recherche stand, numéro, infos..." aria-label="Recherche stand">
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <label for="selectedDate" class="form-label mb-0">Date :</label>
+                <input id="selectedDate" type="date" class="form-control" aria-label="Date de suivi">
+            </div>
+            <div class="col-md-5 text-md-end">
+                <div class="d-inline-block me-2">
+                    <label for="pageSize" class="form-label mb-0">Par page :</label>
+                    <select id="pageSize" class="form-select d-inline-block w-auto" aria-label="Taille de page">
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <nav aria-label="Pagination">
+                    <ul id="pagination" class="pagination justify-content-end mb-0"></ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col">
+                <small id="standCount" class="text-muted">0 stands trouvés.</small>
+            </div>
+            <div class="col">
+                <div id="noResultsAlert" class="alert alert-info mb-0" style="display: none;" role="alert">
+                    <strong>Aucun stand ne correspond aux critères.</strong> Essayez de modifier votre recherche ou votre sélection de date.
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <div id="noStandsMessage" class="alert alert-info d-none" role="status">
+            Aucun stand ne correspond aux critères.
+        </div>
+
+        <div id="tableauSuivis" class="table-responsive" style="display: none;">
+            <style>
+                .table-container {
+                    position: relative;
+                    overflow-x: auto;
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    max-height: 600px;
+                    overflow-y: auto;
+                }
+                
+                .table-fixed {
+                    border-collapse: collapse;
+                    width: 100%;
+                }
+                
+                .table-fixed th,
+                .table-fixed td {
+                    border: 1px solid #dee2e6;
+                    padding: 8px;
+                    white-space: nowrap;
+                    background-color: white;
+                }
+                
+                /* Couleurs alternées pour identifier les lignes */
+                .table-fixed tbody tr:nth-child(even) {
+                    background-color: #f8f9fa;
+                }
+                
+                .table-fixed tbody tr:nth-child(odd) {
+                    background-color: white;
+                }
+                
+                /* Effet de focus sur les lignes */
+                .table-fixed tbody tr {
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                }
+                
+                .table-fixed tbody tr:hover {
+                    background-color: #e3f2fd !important;
+                    box-shadow: none;
+                    transform: none;
+                }
+                
+                /* État flouté pour les lignes non sélectionnées */
+                .table-fixed tbody tr.blurred {
+                    opacity: 0.3;
+                    filter: blur(1px);
+                    pointer-events: none;
+                }
+                
+                /* État actif pour la ligne sélectionnée */
+                .table-fixed tbody tr.active {
+                    background-color: #fff3cd !important;
+                    border: 2px solid #ffc107;
+                    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+                    z-index: 10;
+                    position: relative;
+                }
+                
+                /* Style pour l'en-tête fixe */
+                .table-fixed thead th {
+                    position: sticky;
+                    top: 0;
+                    z-index: 4;
+                    background-color: #f8f9fa !important;
+                }
+
+                /* Styles pour mobile */
+                @media (max-width: 767px) {
+                    .table-container {
+                        max-height: 400px;
+                    }
+
+                    .table-fixed th,
+                    .table-fixed td {
+                        font-size: 0.85rem;
+                        padding: 6px;
+                    }
+                }
+            </style>
+            
+            <div class="table-container">
+                <table class="table table-bordered table-striped table-fixed">
+                    <thead class="table-light">
+                        <tr id="headerRow">
+                            <th style="width: 100px;text-align: center;">N° Stand</th>
+                            <th style="width: 200px;text-align: center;">Stand</th>
+                            <th style="width: 250px;text-align: center;">Informations</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% block javascripts %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const clientSelect = document.getElementById('client');
+                const evenementSelect = document.getElementById('evenement');
+                const hallSelect = document.getElementById('hall');
+                const tableauSuivis = document.getElementById('tableauSuivis');
+                const tableauControls = document.getElementById('tableauControls');
+                const searchStandInput = document.getElementById('searchStand');
+                const selectedDateInput = document.getElementById('selectedDate');
+                const pageSizeSelect = document.getElementById('pageSize');
+                const paginationList = document.getElementById('pagination');
+                const standsBody = document.getElementById('standsBody');
+                const headerRow = document.getElementById('headerRow');
+                const noResultsAlert = document.getElementById('noResultsAlert');
+
+                const standCountText = document.getElementById('standCount');
+                const noStandsMessage = document.getElementById('noStandsMessage');
+
+                let dates = [];
+                let selectedDate = null;
+                let dateMin = null;
+                let dateMax = null;
+                let suivis = [];
+                let allStands = [];
+                let activeRow = null;
+                let currentPage = 1;
+                let pageSize = parseInt(pageSizeSelect.value, 10) || 20;
+                let dataLoaded = false;
+                function formatDateLocal(date) {
+                    return date.toLocaleDateString('fr-FR');
+                }
+
+                function parseDate(dateString) {
+                    const date = new Date(dateString);
+                    date.setHours(0, 0, 0, 0);
+                    return date;
+                }
+
+                function computeDisplayedDates(dateString) {
+                    dates = [];
+                    if (!dateString || !dateMin || !dateMax) {
+                        return;
+                    }
+
+                    const selected = parseDate(dateString);
+                    const min = parseDate(dateMin);
+                    const max = parseDate(dateMax);
+
+                    for (let offset = -2; offset <= 0; offset++) {
+                        const current = new Date(selected);
+                        current.setDate(selected.getDate() + offset);
+
+                        if (current >= min && current <= max) {
+                            dates.push(current);
+                        }
+                    }
+                }
+
+                function updateDateHeader() {
+                    const existingHeaders = headerRow.querySelectorAll('th');
+                    for (let i = existingHeaders.length - 1; i >= 3; i--) {
+                        existingHeaders[i].remove();
+                    }
+
+                    if (dates.length === 0) {
+                        const th = document.createElement('th');
+                        th.textContent = 'Date';
+                        th.style.minWidth = '120px';
+                        th.style.textAlign = 'center';
+                        headerRow.appendChild(th);
+                        return;
+                    }
+
+                    dates.forEach(date => {
+                        const th = document.createElement('th');
+                        th.textContent = formatDateLocal(date);
+                        th.style.minWidth = '120px';
+                        th.style.textAlign = 'center';
+                        headerRow.appendChild(th);
+                    });
+                }
+
+                function setDateBounds(minDateValue, maxDateValue) {
+                    dateMin = minDateValue;
+                    dateMax = maxDateValue;
+                    selectedDateInput.min = minDateValue;
+                    selectedDateInput.max = maxDateValue;
+
+                    const today = new Date().toISOString().slice(0, 10);
+                    selectedDate = (today >= minDateValue && today <= maxDateValue) ? today : minDateValue;
+                    selectedDateInput.value = selectedDate;
+
+                    computeDisplayedDates(selectedDate);
+                    updateDateHeader();
+                }
+
+                function applySearchAndPagination() {
+                    const term = searchStandInput.value.trim().toLowerCase();
+                    const filtered = allStands.filter(stand => {
+                        const nom = stand.nom ? stand.nom.toString().toLowerCase() : '';
+                        const numero = stand.numero ? stand.numero.toString().toLowerCase() : '';
+                        const infos = stand.infos.join(' ').toLowerCase();
+                        return nom.includes(term) ||
+                            numero.includes(term) ||
+                            infos.includes(term);
+                    });
+
+                    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                    if (currentPage > totalPages) {
+                        currentPage = totalPages;
+                    }
+
+                    const start = (currentPage - 1) * pageSize;
+                    const pageStands = filtered.slice(start, start + pageSize);
+
+                    standCountText.textContent = `Affichage ${pageStands.length} stand(s) sur ${filtered.length}`;
+                    noStandsMessage.classList.toggle('d-none', filtered.length !== 0);
+
+                    renderStands(pageStands);
+                    renderPagination(totalPages);
+                }
+
+                function renderPagination(totalPages) {
+                    paginationList.innerHTML = '';
+
+                    const createPageItem = (page, label = null, className = '') => {
+                        const li = document.createElement('li');
+                        li.className = `page-item ${className}`;
+                        const a = document.createElement('a');
+                        a.className = 'page-link';
+                        a.href = '#';
+                        a.textContent = label || page;
+                        a.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            if (currentPage !== page) {
+                                currentPage = page;
+                                applySearchAndPagination();
+                            }
+                        });
+                        li.appendChild(a);
+                        return li;
+                    };
+
+                    paginationList.appendChild(createPageItem(Math.max(1, currentPage - 1), '«', currentPage === 1 ? 'disabled' : ''));
+
+                    for (let page = 1; page <= totalPages; page++) {
+                        const className = page === currentPage ? 'active' : '';
+                        paginationList.appendChild(createPageItem(page, String(page), className));
+                    }
+
+                    paginationList.appendChild(createPageItem(Math.min(totalPages, currentPage + 1), '»', currentPage === totalPages ? 'disabled' : ''));
+                }
+
+                function renderStands(stands) {
+                    standsBody.innerHTML = '';
+                    stands.forEach(stand => {
+                        const row = document.createElement('tr');
+                        const cells = [
+                            `<td>${stand.numero || '-'}</td>`,
+                            `<td>${stand.nom}</td>`,
+                            `<td><small class="text-muted">${stand.infos.join('<br>')}</small></td>`
+                        ];
+
+                        const baseDate = selectedDate || (dates.length ? dates[dates.length - 1].toISOString().split('T')[0] : null);
+
+                        if (!dates.length) {
+                            cells.push(`
+                                <td class="text-center">Aucune date</td>
+                            `);
+                        } else {
+                            dates.forEach(date => {
+                                const dateStr = date.toISOString().split('T')[0];
+                                const suivi = suivis.find(s =>
+                                    s.standId === stand.id &&
+                                    s.date === dateStr
+                                );
+
+                                if (suivi) {
+                                    cells.push(`
+                                        <td>
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <span class="badge bg-success me-2">✓</span>
+                                            </div>
+                                        </td>
+                                    `);
+                                } else {
+                                    cells.push(`
+                                        <td>
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <span class="badge bg-danger me-2">✗</span>
+                                                <button type="button" class="btn btn-sm btn-success" 
+                                                    onclick="creerSuivi(${stand.id}, '${dateStr}')">
+                                                    Créer
+                                                </button>
+                                            </div>
+                                        </td>
+                                    `);
+                                }
+                            });
+                        }
+
+
+                        row.innerHTML = cells.join('');
+                        standsBody.appendChild(row);
+                    });
+
+                    tableauSuivis.style.display = stands.length > 0 ? 'block' : 'none';
+                    tableauControls.style.display = dataLoaded ? 'flex' : 'none';
+                    noResultsAlert.style.display = (stands.length === 0 && allStands.length > 0) ? 'block' : 'none';
+                    setupRowFocus();
+                }
+
+                searchStandInput.addEventListener('input', function() {
+                    currentPage = 1;
+                    applySearchAndPagination();
+                });
+
+                pageSizeSelect.addEventListener('change', function() {
+                    pageSize = parseInt(this.value, 10) || 20;
+                    currentPage = 1;
+                    applySearchAndPagination();
+                });
+
+                selectedDateInput.addEventListener('change', function() {
+                    if (this.value) {
+                        selectedDate = this.value;
+                        computeDisplayedDates(selectedDate);
+                        updateDateHeader();
+                        applySearchAndPagination();
+                    }
+                });
+
+                // Fonction pour gérer l'effet de focus sur les lignes
+                function setupRowFocus() {
+                    const rows = document.querySelectorAll('.table-fixed tbody tr');
+                    
+                    rows.forEach(row => {
+                        row.addEventListener('click', function(e) {
+                            // Éviter l'activation si on clique sur un bouton
+                            if (e.target.tagName === 'BUTTON') {
+                                return;
+                            }
+                            
+                            // Si on clique sur la même ligne, désactiver le focus
+                            if (this === activeRow) {
+                                clearRowFocus();
+                                return;
+                            }
+                            
+                            // Activer le focus sur la ligne cliquée
+                            setRowFocus(this);
+                        });
+                    });
+                }
+
+                // Fonction pour définir le focus sur une ligne
+                function setRowFocus(row) {
+                    clearRowFocus();
+                    
+                    // Ajouter la classe active à la ligne cliquée
+                    row.classList.add('active');
+                    activeRow = row;
+                    
+                    // Ajouter la classe blurred à toutes les autres lignes
+                    const allRows = document.querySelectorAll('.table-fixed tbody tr');
+                    allRows.forEach(r => {
+                        if (r !== row) {
+                            r.classList.add('blurred');
+                        }
+                    });
+                }
+
+                // Fonction pour effacer le focus
+                function clearRowFocus() {
+                    if (activeRow) {
+                        activeRow.classList.remove('active');
+                        activeRow = null;
+                    }
+                    
+                    // Retirer la classe blurred de toutes les lignes
+                    const allRows = document.querySelectorAll('.table-fixed tbody tr');
+                    allRows.forEach(row => {
+                        row.classList.remove('blurred');
+                    });
+                }
+
+                // Fonction pour charger les suivis
+                function chargerSuivis(evenementId, hallId) {
+                    return fetch(`/suivi-journalier/suivis?evenement=${evenementId}&hall=${hallId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            suivis = data;
+                        });
+                }
+
+                // Fonction pour charger les stands
+                function chargerStands(hallId, evenementId) {
+                    return fetch(`/suivi-journalier/stands/${hallId}?evenement=${evenementId}`)
+                        .then(response => response.json())
+                        .then(stands => {
+                            allStands = stands;
+                            dataLoaded = true;
+                            applySearchAndPagination();
+                        });
+                }
+
+                // Si un client est déjà sélectionné, charger ses événements
+                if (clientSelect.value) {
+                    fetch(`/suivi-journalier/evenements/${clientSelect.value}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            evenementSelect.innerHTML = '<option value="">Sélectionnez un événement</option>';
+                            data.forEach(evenement => {
+                                const option = document.createElement('option');
+                                option.value = evenement.id;
+                                option.textContent = evenement.nom;
+                                option.dataset.dateDebut = evenement.dateDebut;
+                                option.dataset.dateFin = evenement.dateFin;
+                                if (parseInt('{{ selectedEvenement }}') === evenement.id) {
+                                    option.selected = true;
+                                }
+                                evenementSelect.appendChild(option);
+                            });
+                            evenementSelect.disabled = false;
+                            
+                            // Si un événement est déjà sélectionné, charger ses halls
+                            if ('{{ selectedEvenement }}') {
+                                // Générer la plage de dates
+                                const selectedOption = evenementSelect.options[evenementSelect.selectedIndex];
+                                const dateDebut = new Date(selectedOption.dataset.dateDebut);
+                                const dateFin = new Date(selectedOption.dataset.dateFin);
+                                
+                                dates = [];
+                                let currentDate = new Date(dateDebut);
+                                while (currentDate <= dateFin) {
+                                    dates.push(new Date(currentDate));
+                                    currentDate.setDate(currentDate.getDate() + 1);
+                                }
+
+                                // Mise à jour du filtre de date et des en-têtes de colonne
+                                const minDate = dateDebut.toISOString().slice(0, 10);
+                                const maxDate = dateFin.toISOString().slice(0, 10);
+                                setDateBounds(minDate, maxDate);
+
+                                fetch(`/suivi-journalier/halls/{{ selectedEvenement }}`)
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        hallSelect.innerHTML = '<option value="">Sélectionnez un hall</option>';
+                                        data.forEach(hall => {
+                                            const option = document.createElement('option');
+                                            option.value = hall.id;
+                                            option.textContent = hall.nom;
+                                            if (parseInt('{{ selectedHall }}') === hall.id) {
+                                                option.selected = true;
+                                            }
+                                            hallSelect.appendChild(option);
+                                        });
+                                        hallSelect.disabled = false;
+                                        
+                                        // Si un hall est déjà sélectionné, charger ses stands
+                                        if ('{{ selectedHall }}') {
+                                            Promise.all([
+                                                chargerSuivis('{{ selectedEvenement }}', '{{ selectedHall }}'),
+                                                chargerStands('{{ selectedHall }}', '{{ selectedEvenement }}')
+                                            ]);
+                                        }
+                                    });
+                            }
+                        });
+                }
+
+                // Chargement des événements quand le client est sélectionné
+                clientSelect.addEventListener('change', function() {
+                    const clientId = this.value;
+                    if (clientId) {
+                        fetch(`/suivi-journalier/evenements/${clientId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                evenementSelect.innerHTML = '<option value="">Sélectionnez un événement</option>';
+                                data.forEach(evenement => {
+                                    const option = document.createElement('option');
+                                    option.value = evenement.id;
+                                    option.textContent = evenement.nom;
+                                    option.dataset.dateDebut = evenement.dateDebut;
+                                    option.dataset.dateFin = evenement.dateFin;
+                                    evenementSelect.appendChild(option);
+                                });
+                                evenementSelect.disabled = false;
+                            });
+                    } else {
+                        evenementSelect.innerHTML = '<option value="">Sélectionnez un événement</option>';
+                        evenementSelect.disabled = true;
+                        hallSelect.innerHTML = '<option value="">Sélectionnez un hall</option>';
+                        hallSelect.disabled = true;
+                        tableauSuivis.style.display = 'none';
+                        dataLoaded = false;
+                    }
+                });
+
+                // Chargement des halls quand l'événement est sélectionné
+                evenementSelect.addEventListener('change', function() {
+                    const evenementId = this.value;
+                    if (evenementId) {
+                        // Génération des dates entre dateDebut et dateFin
+                        const selectedOption = this.options[this.selectedIndex];
+                        const dateDebut = new Date(selectedOption.dataset.dateDebut);
+                        const dateFin = new Date(selectedOption.dataset.dateFin);
+                        
+                        dates = [];
+                        let currentDate = new Date(dateDebut);
+                        while (currentDate <= dateFin) {
+                            dates.push(new Date(currentDate));
+                            currentDate.setDate(currentDate.getDate() + 1);
+                        }
+
+                        // Mise à jour de la plage de dates et de l'en-tête
+                        const minDate = dateDebut.toISOString().slice(0, 10);
+                        const maxDate = dateFin.toISOString().slice(0, 10);
+                        setDateBounds(minDate, maxDate);
+
+
+                        fetch(`/suivi-journalier/halls/${evenementId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                hallSelect.innerHTML = '<option value="">Sélectionnez un hall</option>';
+                                data.forEach(hall => {
+                                    const option = document.createElement('option');
+                                    option.value = hall.id;
+                                    option.textContent = hall.nom;
+                                    hallSelect.appendChild(option);
+                                });
+                                hallSelect.disabled = false;
+                            });
+                    } else {
+                        hallSelect.innerHTML = '<option value="">Sélectionnez un hall</option>';
+                        hallSelect.disabled = true;
+                        tableauSuivis.style.display = 'none';
+                        dataLoaded = false;
+                    }
+                });
+
+                // Chargement des stands et des suivis quand le hall est sélectionné
+                hallSelect.addEventListener('change', function() {
+                    const hallId = this.value;
+                    const evenementId = evenementSelect.value;
+
+                    if (hallId && evenementId) {
+                        Promise.all([
+                            chargerSuivis(evenementId, hallId),
+                            chargerStands(hallId, evenementId)
+                        ]).then(() => {
+                            tableauControls.style.display = 'flex';
+                        });
+                    } else {
+                        tableauSuivis.style.display = 'none';
+                        tableauControls.style.display = 'none';
+                        dataLoaded = false;
+                    }
+                });
+            });
+
+            function creerSuivi(standId, date) {
+                const evenementId = document.getElementById('evenement').value;
+                const hallId = document.getElementById('hall').value;
+                const clientId = document.getElementById('client').value;
+                window.location.href = `/suivi/journalier/stand?evenement=${evenementId}&hall=${hallId}&stand=${standId}&date=${date}&client=${clientId}`;
+            }
+        </script>
+    {% endblock %}
+{% endblock %}

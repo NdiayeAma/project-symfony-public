@@ -1,0 +1,219 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block body %}
+    <style>
+        .image-container {
+            
+            overflow: hidden; /* Masquer tout dépassement de contenu */
+            width: 100%; /* Hauteur fixe pour toutes les images */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #f5f5f5; /* Fond neutre si l'image ne remplit pas l'espace */
+        }
+        .logo-container img {
+            height: 75px;
+            width: auto;
+            margin: 0 10px;
+        }
+        .header {
+            width: 100%;
+            padding: 10px;
+            background-color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        p {
+            margin-bottom:0;
+        }
+        .card-title {
+            margin-bottom: 0; /* Supprime la marge sous le titre */
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+        .thumbnail {
+           
+             max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        }
+        .page-footer {
+            bottom:45px;
+            right: 10px;
+            text-align: right;
+            font-size: 12px;
+            color: #000;
+        }
+        @page {
+            margin: 50px;
+        }
+        body {
+            margin: 0px;
+        }
+       
+
+        .card {
+           
+            width: 100%; 
+        box-sizing: border-box; 
+            
+            margin-bottom: 20px; /* Espacement en bas de chaque carte */
+        }
+
+        .card-body { /* Limite la hauteur des corps de carte */
+            padding:1.25em;
+            min-height: 120px; /* Hauteur minimale pour les textes */
+        padding: 10px;
+        box-sizing: border-box;
+        }
+
+        .card-text {
+            word-wrap: break-word; /* Permet de couper les mots */
+            overflow-wrap: break-word; /* Permet de couper les mots */
+            color:red;
+        }
+
+        .fieldsetcustom {
+            border: 2px solid #000; /* Bordure de 2 pixels solide noire */
+            padding: 10px; /* Ajout de marge intérieure pour l'espace autour du contenu */
+            margin: 10px; /* Marge extérieure */
+        }
+        .page-break {
+    page-break-after: always; /* Force un saut de page après l'élément */
+}
+
+        .table {
+            width: 100%; /* Largeur maximale du tableau */
+            border-collapse: collapse; /* Fusionner les bordures de cellules */
+        }
+        h1,h2 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .contact-info {
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background-color: white;
+            padding: 10px 0;
+        }
+
+        .table th,
+        .table td {
+            padding: 8px; /* Espacement intérieur des cellules */
+            text-align: left; /* Alignement du texte à gauche */
+            border: 1px solid #000; /* Bordure des cellules */
+            vertical-align: top; /* Aligne le contenu des cellules en haut */
+            width: 33.33%; 
+        padding: 8px;
+        box-sizing: border-box; /* Inclut padding/border dans la largeur */
+        }
+    </style>
+
+    <div class="header">
+        <div class="logo-container">
+            <!-- <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left"> -->
+            <img src="{{ base64Image2 }}" alt="Logo Société 2" class="logo-right">
+        </div>
+        <h1>Paris La Défense Arena</h1>
+        <h2>IT Partners 2025</h2>
+        <h3>Reporting du {{ datedujour }}</h3>
+        <div>
+            <form action="{{ path('app_exportpdfphotosuivitraitement') }}" method="post" enctype="multipart/form-data">
+            </form>
+        </div>
+    </div>
+    <div class="container">
+    {# Première boucle : afficher tous les centres sauf "Etat Generale" #}
+    {% for centreDetri, photos in photosByCentreDetri %}
+        {% if centreDetri != 'Etat General' %}
+            <h2 style="text-align: center">{{ centreDetri }}</h2>
+            <div class="fieldsetcustom page-break">
+                <table class="table">
+                    <tbody>
+                    {% for photoData in photos %}
+                        {% if loop.index0 % 3 == 0 %}
+                            <tr>
+                        {% endif %}
+                        <td>
+                            <div class="card">
+                                <div class="image-container">
+                                    <img src="{{ photoData['base64String'] }}" class="card-img-top thumbnail" alt="Image">
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ photoData['objetPhoto'].getTitre() }}</h5>
+                                    <p>Commentaires :</p>
+                                    <p class="card-text">{{ photoData['objetPhoto'].getCommentaire() }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        {% if loop.index0 % 3 == 2 %}
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    {% if loop.index0 % 3 != 0 %}
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    
+
+    {# Afficher "Etat Generale" à la fin avec sa synthèse #}
+{% if centreDetri == 'Etat General' %}
+    <h2 style="text-align: center; margin-bottom: 30px;">SYNTHESE</h2>
+
+    {# 1. Affichage des photos à 200px sans chevauchement #}
+    <div class="photos-container" 
+         style="display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-top: 70px; clear: both;">
+        {% for photoData in photos %}
+            <img src="{{ photoData['base64String'] }}" 
+                 alt="Image" 
+                 style="display: block; width: 300px; height: 300px; object-fit: display; 
+                        border: 1px solid #ccc; border-radius: 5px; margin: 5px;">
+        {% endfor %}
+    </div>
+
+
+    {# 2. Synthèse avec le commentaire de la première photo #}
+    <div class="synthese" style="margin-top: 20px; padding: 15px; background-color: #e6f2ff; border: 2px solid #3565AE;">
+        <h2 style="text-align: center; color: #3565AE;">Etat General</h2>
+        
+        {% if photos|length > 0 %}
+            {% set premierePhoto = photos[0]['objetPhoto'] %}
+            
+            <p style="white-space: pre-line;">{{ premierePhoto.getCommentaire() | default('Aucun commentaire disponible.') }}</p>
+        {% else %}
+            <p style="text-align: center;">Aucune photo disponible pour Etat Generale.</p>
+        {% endif %}
+    </div>
+{% endif %}
+
+
+
+
+
+
+
+</div>
+{% endfor %}
+
+
+    {% if photosByCentreDetri is empty %}
+        <p class="text-center mt-4">Aucune photo pour ce centre de tri</p>
+    {% endif %}
+
+    
+{% endblock %}

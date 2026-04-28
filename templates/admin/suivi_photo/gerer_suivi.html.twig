@@ -1,0 +1,86 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Gérer le suivi photo{% endblock %}
+
+{% block main %}
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Informations du suivi</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ path('app_suivi_photo_update', {'id': suivi.id}) }}" method="post">
+                            <div class="form-group mb-3">
+                                <label for="typeLocalisation">Type de Localisation</label>
+                                <select name="typeLocalisation" id="typeLocalisation" class="form-control">
+                                    <option value="SALON" {% if suivi.typeLocalisation.value == 'SALON' %}selected{% endif %}>SALON</option>
+                                    <option value="HALL" {% if suivi.typeLocalisation.value == 'HALL' %}selected{% endif %}>HALL</option>
+                                    <option value="STAND" {% if suivi.typeLocalisation.value == 'STAND' %}selected{% endif %}>STAND</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="localisation">Localisation</label>
+                                <input type="text" name="localisation" id="localisation" class="form-control" value="{{ suivi.localisation }}">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="commentaire">Commentaire</label>
+                                <textarea name="commentaire" id="commentaire" class="form-control" rows="4">{{ suivi.commentaire }}</textarea>
+                            </div>
+
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Gestion des photos</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ path('app_suivi_photo_add_photos', {'id': suivi.id}) }}" method="post" enctype="multipart/form-data">
+                            <div class="form-group mb-3">
+                                <label for="photos">Ajouter des photos</label>
+                                <input type="file" name="photos[]" id="photos" class="form-control" multiple accept="image/*">
+                                <small class="form-text text-muted">Vous pouvez sélectionner plusieurs photos à la fois</small>
+                            </div>
+
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-info">Ajouter les photos</button>
+                            </div>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <h5>Photos existantes</h5>
+                        <div class="row">
+                            {% for photo in suivi.photos %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <img src="{{ asset('uploads/' ~ photo.nom) }}" class="card-img-top" alt="Photo">
+                                        <div class="card-body">
+                                            <form action="{{ path('app_suivi_photo_delete_photo', {'id': photo.id}) }}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette photo ?')">Supprimer</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{{ path('admin', {'crudAction': 'detail', 'crudControllerFqcn': 'App\\Controller\\Admin\\SuiviPhotoCrudController', 'entityId': suivi.id}) }}" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+{% endblock %} 

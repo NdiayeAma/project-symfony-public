@@ -1,0 +1,78 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <div class="container mt-5">
+        <h2 class="mb-4">Détail de la Réservation</h2>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <form method="post" action="{{ path('app_reservation_update', {'id': reservation.id}) }}">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Filière</label>
+                            <input type="text" class="form-control" value="{{ reservation.filiere.nomStructure }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Contact Filière</label>
+                            <input type="text" class="form-control" value="{{ reservation.filiere.emailContact }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Matériel</label>
+                            <input type="text" class="form-control" value="{{ reservation.inventaire.materiaux }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Quantité Réservée</label>
+                            <input type="number" class="form-control" name="quantiteReservee" value="{{ reservation.quantiteReservee }}">
+                            <input type="number" class="form-control" name="quantiteReserveeavant" value="{{ reservation.quantiteReservee }}" hidden="hidden">
+
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Date de Début</label>
+                            <input type="date" class="form-control" name="dateDebut" value="{{ reservation.dateDebut|date('Y-m-d') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Date de Fin</label>
+                            <input type="date" class="form-control" name="dateFin" value="{{ reservation.dateFin|date('Y-m-d') }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Statut</label>
+                        <select class="form-select" name="statut">
+                            {% set statuts = ['Collecté'] %}
+                            {% for statut in statuts %}
+                                <option value="{{ statut }}" {% if reservation.statut == statut %}selected{% endif %}>
+                                    {{ statut }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                        <a href="{{ path('admin_reservation') }}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .container {
+            max-width: 900px;
+        }
+        h2 {
+            font-weight: 600;
+            color: #1d3557;
+        }
+        .card {
+            background: transparent;
+        }
+    </style>
+{% endblock %}

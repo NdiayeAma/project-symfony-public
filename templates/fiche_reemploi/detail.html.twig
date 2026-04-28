@@ -1,0 +1,441 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Détails de la demande de réemploi{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h4 mb-0">Fiche Déco - {{ fiche_deco.nom }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h3 class="h5 mb-3">Informations générales</h3>
+                    <p><strong>Entreprise :</strong> {{ fiche_deco.nom }}</p>
+                    <p><strong>Exposant :</strong> {{ fiche_deco.nomExposant }}</p>
+                    <p><strong>Contact :</strong> {{ fiche_deco.contact }}</p>
+                    <p><strong>Téléphone :</strong> {{ fiche_deco.telephone }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h3 class="h5 mb-3">Emplacement</h3>
+                    <p><strong>Événement :</strong> {{ fiche_deco.evenement.nom }}</p>
+                    <p><strong>Hall :</strong> {{ fiche_deco.hall ? fiche_deco.hall.nom : 'Non spécifié' }}</p>
+                    <p><strong>Stand :</strong> {{ fiche_deco.numeroStand }}</p>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <h3 class="h5 mb-3">Options de réemploi</h3>
+                    <div class="d-flex gap-3">
+                        <div class="card {% if fiche_deco.reemploiMontage %}border-success{% else %}border-secondary{% endif %} mb-3" style="flex: 1">
+                            <div class="card-header {% if fiche_deco.reemploiMontage %}bg-success{% else %}bg-secondary{% endif %} text-white">
+                                Phase de montage
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text">
+                                    {% if fiche_deco.reemploiMontage %}
+                                        <span class="text-success">✓</span> Intéressé par le réemploi
+                                    {% else %}
+                                        <span class="text-secondary">✗</span> Non intéressé
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="card {% if fiche_deco.reemploiDemontage %}border-success{% else %}border-secondary{% endif %} mb-3" style="flex: 1">
+                            <div class="card-header {% if fiche_deco.reemploiDemontage %}bg-success{% else %}bg-secondary{% endif %} text-white">
+                                Phase de démontage
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text">
+                                    {% if fiche_deco.reemploiDemontage %}
+                                        <span class="text-success">✓</span> Intéressé par le réemploi
+                                    {% else %}
+                                        <span class="text-secondary">✗</span> Non intéressé
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if fiche_deco.commentaires %}
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h3 class="h5 mb-3">Commentaires</h3>
+                        <div class="card">
+                            <div class="card-body">
+                                {{ fiche_deco.commentaires|nl2br }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if fiches_reemploi|length > 0 %}
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h3 class="h5 mb-0">Fiches de réemploi</h3>
+                <span class="badge bg-light text-dark">{{ fiches_reemploi|length }} fiche(s)</span>
+            </div>
+            <div class="card-body">
+                {% set fiches_montage = fiches_reemploi|filter(f => f.phase == 'montage') %}
+                {% set fiches_demontage = fiches_reemploi|filter(f => f.phase == 'demontage') %}
+
+                {% if fiches_montage|length > 0 %}
+                    <h4 class="h5 mb-3">Phase de montage ({{ fiches_montage|length }})</h4>
+                    {% for fiche in fiches_montage %}
+                        <div class="card mb-3">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <h4 class="h6 mb-0">
+                                    Fiche #{{ loop.index }}
+                                    {% if fiche.dateRdv %}
+                                        - Rendez-vous le {{ fiche.dateRdv|date('d/m/Y') }}
+                                    {% endif %}
+                                </h4>
+                                <div>
+                                    <a href="{{ path('app_fiche_reemploi_edit', {'id': fiche.id}) }}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% if fiche.donBois %}
+                                        <div class="col-md-6 mb-3">
+                                            <h5 class="h6">🌲 Bois</h5>
+                                            {% if fiche.typeBois|length > 0 %}
+                                                <ul class="list-group">
+                                                    {% for typeBois in fiche.typeBois %}
+                                                        <li class="list-group-item">
+                                                            <strong>{{ typeBois }}</strong>
+                                                            <div class="small text-muted">
+                                                                {% if fiche.formatBois[typeBois] is defined and fiche.formatBois[typeBois] is not empty %}
+                                                                    <span>Format : {{ fiche.formatBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.volumeBois is not null and fiche.volumeBois[typeBois] is defined %}
+                                                                    <span>Volume : {{ fiche.volumeBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.poidsBois is not null and fiche.poidsBois[typeBois] is defined %}
+                                                                    <span>Poids : {{ fiche.poidsBois[typeBois] }} kg</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.nombrePanneauxBois is not null and fiche.nombrePanneauxBois[typeBois] is defined %}
+                                                                    <span>Nombre de panneaux : {{ fiche.nombrePanneauxBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.nombrePaletteBois is not null and fiche.nombrePaletteBois[typeBois] is defined %}
+                                                                    <span>Nombre de palettes : {{ fiche.nombrePaletteBois[typeBois] }}</span>
+                                                                {% endif %}
+                                                                {% if fiche.ficheTechniqueBois is not null and fiche.ficheTechniqueBois[typeBois] is defined %}
+                                                                    <p><strong>Fiche technique :</strong> {{ fiche.ficheTechniqueBois[typeBois] ? 'Oui' : 'Non' }}</p>
+                                                                {% endif %}
+                                                            </div>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if fiche.typeMateriaux|length > 0 %}
+                                        <div class="col-md-6 mb-3">
+                                            <h5 class="h6">🧱 Autres matériaux</h5>
+                                            <ul class="list-group">
+                                                {% for typeMateriaux in fiche.typeMateriaux %}
+                                                    <li class="list-group-item">
+                                                        <strong>{{ typeMateriaux }}</strong>
+                                                        <div class="small text-muted">
+                                                            {% if fiche.formatMateriaux[typeMateriaux] is defined and fiche.formatMateriaux[typeMateriaux] is not empty %}
+                                                                <span>Format : {{ fiche.formatMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.volumeMateriaux is not null and fiche.volumeMateriaux[typeMateriaux] is defined %}
+                                                                <span>Volume : {{ fiche.volumeMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.poidsMateriaux is not null and fiche.poidsMateriaux[typeMateriaux] is defined %}
+                                                                <span>Poids : {{ fiche.poidsMateriaux[typeMateriaux] }} kg</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.nombrePanneauxMateriaux is not null and fiche.nombrePanneauxMateriaux[typeMateriaux] is defined %}
+                                                                <span>Nombre de panneaux : {{ fiche.nombrePanneauxMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.nombrePaletteMateriaux is not null and fiche.nombrePaletteMateriaux[typeMateriaux] is defined %}
+                                                                <span>Nombre de palettes : {{ fiche.nombrePaletteMateriaux[typeMateriaux] }}</span>
+                                                            {% endif %}
+                                                            {% if fiche.ficheTechniqueMateriaux is not null and fiche.ficheTechniqueMateriaux[typeMateriaux] is defined %}
+                                                                <p><strong>Fiche technique :</strong> {{ fiche.ficheTechniqueMateriaux[typeMateriaux] ? 'Oui' : 'Non' }}</p>
+                                                            {% endif %}
+                                                        </div>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="row mt-2">
+                                    <div class="col-md-12">
+                                        <div class="d-flex gap-3">
+                                            <span class="badge {% if fiche.confirmation %}bg-success{% else %}bg-secondary{% endif %} p-2">
+                                                {% if fiche.confirmation %}
+                                                    ✓ Confirmé
+                                                {% else %}
+                                                    ✗ Non confirmé
+                                                {% endif %}
+                                            </span>
+                                            
+                                            <span class="badge {% if fiche.reception %}bg-success{% else %}bg-secondary{% endif %} p-2">
+                                                {% if fiche.reception %}
+                                                    ✓ Reçu
+                                                {% else %}
+                                                    ✗ Non reçu
+                                                {% endif %}
+                                            </span>
+
+                                            {% if fiche.nombrePaletteBois is defined and fiche.nombrePaletteBois is not empty %}
+                                                {% set totalPalettesBois = 0 %}
+                                                {% for typeBois, nombre in fiche.nombrePaletteBois %}
+                                                    {% if nombre is not empty %}
+                                                        {% set totalPalettesBois = totalPalettesBois + nombre %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if totalPalettesBois > 0 %}
+                                                    <span class="badge bg-info p-2">
+                                                        🌲 {{ totalPalettesBois }} palette(s) de bois
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            {% if fiche.nombrePaletteMateriaux is defined and fiche.nombrePaletteMateriaux is not empty %}
+                                                {% set totalPalettesMateriaux = 0 %}
+                                                {% for typeMateriaux, nombre in fiche.nombrePaletteMateriaux %}
+                                                    {% if nombre is not empty %}
+                                                        {% set totalPalettesMateriaux = totalPalettesMateriaux + nombre %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if totalPalettesMateriaux > 0 %}
+                                                    <span class="badge bg-info p-2">
+                                                        🧱 {{ totalPalettesMateriaux }} palette(s) de matériaux
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            {% if fiche.ficheTechniqueBois is defined and fiche.ficheTechniqueBois is not empty %}
+                                                {% for typeBois, ficheTechnique in fiche.ficheTechniqueBois %}
+                                                    {% if ficheTechnique %}
+                                                        <span class="badge bg-success p-2">
+                                                            📄 Fiche technique {{ typeBois }}
+                                                        </span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if fiche.ficheTechniqueMateriaux is defined and fiche.ficheTechniqueMateriaux is not empty %}
+                                                {% for typeMateriaux, ficheTechnique in fiche.ficheTechniqueMateriaux %}
+                                                    {% if ficheTechnique %}
+                                                        <span class="badge bg-success p-2">
+                                                            📄 Fiche technique {{ typeMateriaux }}
+                                                        </span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if fiches_demontage|length > 0 %}
+                    <h4 class="h5 mb-3 mt-4">Phase de démontage ({{ fiches_demontage|length }})</h4>
+                    {% for fiche in fiches_demontage %}
+                        <div class="card mb-3">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <h4 class="h6 mb-0">
+                                    Fiche #{{ loop.index }}
+                                    {% if fiche.dateRdv %}
+                                        - Rendez-vous le {{ fiche.dateRdv|date('d/m/Y') }}
+                                    {% endif %}
+                                </h4>
+                                <div>
+                                    <a href="{{ path('app_fiche_reemploi_edit', {'id': fiche.id}) }}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% if fiche.donBois %}
+                                        <div class="col-md-6 mb-3">
+                                            <h5 class="h6">🌲 Bois</h5>
+                                            {% if fiche.typeBois|length > 0 %}
+                                                <ul class="list-group">
+                                                    {% for typeBois in fiche.typeBois %}
+                                                        <li class="list-group-item">
+                                                            <strong>{{ typeBois }}</strong>
+                                                            <div class="small text-muted">
+                                                                {% if fiche.formatBois[typeBois] is defined and fiche.formatBois[typeBois] is not empty %}
+                                                                    <span>Format : {{ fiche.formatBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.volumeBois is not null and fiche.volumeBois[typeBois] is defined %}
+                                                                    <span>Volume : {{ fiche.volumeBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.poidsBois is not null and fiche.poidsBois[typeBois] is defined %}
+                                                                    <span>Poids : {{ fiche.poidsBois[typeBois] }} kg</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.nombrePanneauxBois is not null and fiche.nombrePanneauxBois[typeBois] is defined %}
+                                                                    <span>Nombre de panneaux : {{ fiche.nombrePanneauxBois[typeBois] }}</span><br>
+                                                                {% endif %}
+                                                                {% if fiche.nombrePaletteBois is not null and fiche.nombrePaletteBois[typeBois] is defined %}
+                                                                    <span>Nombre de palettes : {{ fiche.nombrePaletteBois[typeBois] }}</span>
+                                                                {% endif %}
+                                                                {% if fiche.ficheTechniqueBois is not null and fiche.ficheTechniqueBois[typeBois] is defined %}
+                                                                    <p><strong>Fiche technique :</strong> {{ fiche.ficheTechniqueBois[typeBois] ? 'Oui' : 'Non' }}</p>
+                                                                {% endif %}
+                                                            </div>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if fiche.typeMateriaux|length > 0 %}
+                                        <div class="col-md-6 mb-3">
+                                            <h5 class="h6">🧱 Autres matériaux</h5>
+                                            <ul class="list-group">
+                                                {% for typeMateriaux in fiche.typeMateriaux %}
+                                                    <li class="list-group-item">
+                                                        <strong>{{ typeMateriaux }}</strong>
+                                                        <div class="small text-muted">
+                                                            {% if fiche.formatMateriaux[typeMateriaux] is defined and fiche.formatMateriaux[typeMateriaux] is not empty %}
+                                                                <span>Format : {{ fiche.formatMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.volumeMateriaux is not null and fiche.volumeMateriaux[typeMateriaux] is defined %}
+                                                                <span>Volume : {{ fiche.volumeMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.poidsMateriaux is not null and fiche.poidsMateriaux[typeMateriaux] is defined %}
+                                                                <span>Poids : {{ fiche.poidsMateriaux[typeMateriaux] }} kg</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.nombrePanneauxMateriaux is not null and fiche.nombrePanneauxMateriaux[typeMateriaux] is defined %}
+                                                                <span>Nombre de panneaux : {{ fiche.nombrePanneauxMateriaux[typeMateriaux] }}</span><br>
+                                                            {% endif %}
+                                                            {% if fiche.nombrePaletteMateriaux is not null and fiche.nombrePaletteMateriaux[typeMateriaux] is defined %}
+                                                                <span>Nombre de palettes : {{ fiche.nombrePaletteMateriaux[typeMateriaux] }}</span>
+                                                            {% endif %}
+                                                            {% if fiche.ficheTechniqueMateriaux is not null and fiche.ficheTechniqueMateriaux[typeMateriaux] is defined %}
+                                                                <p><strong>Fiche technique :</strong> {{ fiche.ficheTechniqueMateriaux[typeMateriaux] ? 'Oui' : 'Non' }}</p>
+                                                            {% endif %}
+                                                        </div>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="row mt-2">
+                                    <div class="col-md-12">
+                                        <div class="d-flex gap-3">
+                                            <span class="badge {% if fiche.confirmation %}bg-success{% else %}bg-secondary{% endif %} p-2">
+                                                {% if fiche.confirmation %}
+                                                    ✓ Confirmé
+                                                {% else %}
+                                                    ✗ Non confirmé
+                                                {% endif %}
+                                            </span>
+                                            
+                                            <span class="badge {% if fiche.reception %}bg-success{% else %}bg-secondary{% endif %} p-2">
+                                                {% if fiche.reception %}
+                                                    ✓ Reçu
+                                                {% else %}
+                                                    ✗ Non reçu
+                                                {% endif %}
+                                            </span>
+
+                                            {% if fiche.nombrePaletteBois is defined and fiche.nombrePaletteBois is not empty %}
+                                                {% set totalPalettesBois = 0 %}
+                                                {% for typeBois, nombre in fiche.nombrePaletteBois %}
+                                                    {% if nombre is not empty %}
+                                                        {% set totalPalettesBois = totalPalettesBois + nombre %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if totalPalettesBois > 0 %}
+                                                    <span class="badge bg-info p-2">
+                                                        🌲 {{ totalPalettesBois }} palette(s) de bois
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            {% if fiche.nombrePaletteMateriaux is defined and fiche.nombrePaletteMateriaux is not empty %}
+                                                {% set totalPalettesMateriaux = 0 %}
+                                                {% for typeMateriaux, nombre in fiche.nombrePaletteMateriaux %}
+                                                    {% if nombre is not empty %}
+                                                        {% set totalPalettesMateriaux = totalPalettesMateriaux + nombre %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if totalPalettesMateriaux > 0 %}
+                                                    <span class="badge bg-info p-2">
+                                                        🧱 {{ totalPalettesMateriaux }} palette(s) de matériaux
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            {% if fiche.ficheTechniqueBois is defined and fiche.ficheTechniqueBois is not empty %}
+                                                {% for typeBois, ficheTechnique in fiche.ficheTechniqueBois %}
+                                                    {% if ficheTechnique %}
+                                                        <span class="badge bg-success p-2">
+                                                            📄 Fiche technique {{ typeBois }}
+                                                        </span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if fiche.ficheTechniqueMateriaux is defined and fiche.ficheTechniqueMateriaux is not empty %}
+                                                {% for typeMateriaux, ficheTechnique in fiche.ficheTechniqueMateriaux %}
+                                                    {% if ficheTechnique %}
+                                                        <span class="badge bg-success p-2">
+                                                            📄 Fiche technique {{ typeMateriaux }}
+                                                        </span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aucune fiche de réemploi n'a encore été créée pour cette demande.
+        </div>
+    {% endif %}
+    
+    <div class="mb-4">
+        <a href="{{ path('app_fiche_reemploi') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+        
+        <div class="mt-3">
+            {% if fiche_deco.reemploiMontage %}
+                <a href="{{ path('app_fiche_reemploi_new', {'id': fiche_deco.id, 'phase': 'montage'}) }}" class="btn btn-success me-2">
+                    <i class="fas fa-plus"></i> Créer fiche réemploi - Phase Montage
+                </a>
+            {% endif %}
+            
+            {% if fiche_deco.reemploiDemontage %}
+                <a href="{{ path('app_fiche_reemploi_new', {'id': fiche_deco.id, 'phase': 'demontage'}) }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Créer fiche réemploi - Phase Démontage
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

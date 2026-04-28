@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réservation acceptée</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f9fc;">
+
+  {# Preheader (aperçu dans Gmail/Outlook) #}
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    {{ preheader }}
+  </div>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f6f9fc;margin:0;padding:24px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:100%;background:#ffffff;border:1px solid #e6ebf1;border-radius:12px;overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(90deg,#0ea5e9,#7c3aed);padding:18px 24px;" align="left">
+              <img src="{{ absolute_url(asset('images/logoreuptrans.png')) }}" alt="RE'UP" height="34" style="display:block;">
+            </td>
+          </tr>
+
+          <!-- Titre + intro -->
+          <tr>
+            <td style="padding:22px 24px 8px 24px;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+              <h1 style="margin:0 0 6px;font-size:22px;line-height:1.35;">Votre réservation a été acceptée</h1>
+              <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">
+                Bonjour {{ name }},<br>
+                Excellente nouvelle&nbsp;! Votre demande de réservation a été <strong>acceptée</strong>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Bloc récap encadré -->
+          <tr>
+            <td style="padding:14px 24px 0 24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                <tr>
+                  <td style="padding:14px 16px;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+                    <div style="font-weight:700;margin:0 0 8px;">Détails principaux</div>
+
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;color:#334155;">
+                      {% if reservation.id is defined %}
+                        <tr>
+                          <td style="padding:6px 0;width:42%;">Référence</td>
+                          <td style="padding:6px 0;font-weight:700;">#{{ reservation.id }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if inventaire is defined and inventaire.marque is defined %}
+                        <tr>
+                          <td style="padding:6px 0;">Article</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ inventaire.designation }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.quantiteReservee is defined %}
+                        <tr>
+                          <td style="padding:6px 0;">Quantité réservée</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.quantiteReservee }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if structure is defined %}
+                        <tr>
+                          <td style="padding:6px 0;">Structure</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ structure }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.statut is defined %}
+                        <tr>
+                          <td style="padding:6px 0;">Statut</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.statut }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.dateRetrait is defined and reservation.dateRetrait %}
+                        <tr>
+                          <td style="padding:6px 0;">Date de retrait</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.dateRetrait|date('d/m/Y') }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.heureRetrait is defined and reservation.heureRetrait %}
+                        <tr>
+                          <td style="padding:6px 0;">Heure de retrait</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.heureRetrait }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.lieuRetrait is defined and reservation.lieuRetrait %}
+                        <tr>
+                          <td style="padding:6px 0;">Lieu de retrait</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.lieuRetrait }}</td>
+                        </tr>
+                      {% endif %}
+                      {% if reservation.statutRetrait is defined and reservation.statutRetrait %}
+                        <tr>
+                          <td style="padding:6px 0;">Statut du retrait</td>
+                          <td style="padding:6px 0;font-weight:700;">{{ reservation.statutRetrait }}</td>
+                        </tr>
+                      {% endif %}
+                    </table>
+
+                    <div style="margin-top:10px;font-size:13px;color:#64748b;line-height:1.5;">
+                      Le récapitulatif détaillé est disponible en pièce jointe (PDF).
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td align="center" style="padding:18px 24px 6px 24px;">
+              <!--[if mso]>
+              <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ portalUrl }}" style="height:44px;v-text-anchor:middle;width:240px;" arcsize="12%" strokecolor="none" fillcolor="#0ea5e9">
+                <w:anchorlock/>
+                <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:700;">
+                  Accéder à mon espace
+                </center>
+              </v:roundrect>
+              <![endif]-->
+              <!--[if !mso]><!-- -->
+              <a href="{{ portalUrl }}" target="_blank" rel="noopener"
+                 style="display:inline-block;background:#0ea5e9;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:800;">
+                Accéder à mon espace
+              </a>
+              <!--<![endif]-->
+            </td>
+          </tr>
+
+          <!-- Lien brut -->
+          <tr>
+            <td style="padding:0 24px 16px 24px;font-family:Arial,Helvetica,sans-serif;color:#6b7280;font-size:12px;line-height:1.6;">
+              Si le bouton ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
+              <a href="{{ portalUrl }}" target="_blank" rel="noopener" style="color:#0ea5e9;text-decoration:none;">{{ portalUrl }}</a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:0 24px 6px 24px;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+              <p style="margin:0;">Cordialement,<br><strong>L’équipe RE’UP</strong></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 24px 22px 24px;border-top:1px solid #e6ebf1;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:12px;line-height:1.6;">
+              Message automatique — vous pouvez répondre à cet e-mail pour toute question.<br>
+              © {{ "now"|date("Y") }} RE’UP – Tous droits réservés.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

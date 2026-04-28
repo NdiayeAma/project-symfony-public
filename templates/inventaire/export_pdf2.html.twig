@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .page {
+            page-break-after: always; /* Chaque inventaire commence sur une nouvelle page */
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            flex: 0 0 auto;
+        }
+
+        .logo-container img {
+            width: 75px; /* Taille réduite */
+            height: auto;
+        }
+
+        .inventaire {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .images {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            height: auto; /* Assurez-vous qu'il s'adapte automatiquement */
+            overflow: visible; /* Empêche de couper le contenu */
+        }
+
+        .images img {
+            flex: 1 1 calc(33.33% - 10px); /* Trois images par ligne avec espacement */
+            max-width: 200px; /* Largeur maximale pour occuper un tiers de la ligne */
+            max-height: 400px; /* Hauteur maximale pour les images */
+            object-fit: none; /* Affiche l'image entière sans coupe ni zoom */
+            border-radius: 5px; /* Coins arrondis */
+            border: 1px solid #ddd; /* Bordure légère */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Ombre pour un effet visuel */
+            margin: 0 auto; /* Centre l'image horizontalement */
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-top: 0;
+            color: #d35400;
+            text-align: center;
+        }
+
+        .badge {
+            display: block;
+            background-color: #e67e22;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+            width: max-content;
+            margin: 0 auto 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f5f5f5;
+        }
+
+        .label {
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        .product-details {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<!-- Header avec le logo -->
+
+<!-- Liste des inventaires -->
+<div class="page">
+    <div class="header">
+        <div class="logo-container">
+            <img src="{{ base64Image2 }}" alt="Logo Société">
+        </div>
+    </div>
+    <div class="inventaire">
+        <!-- Images -->
+        <div class="images">
+            {% if imagesBase64ByInventaire[inventaire.id] is not empty %}
+                {% for image in imagesBase64ByInventaire[inventaire.id] %}
+                    <img src="{{ image }}" alt="Image">
+                {% endfor %}
+            {% else %}
+                <p>Aucune image disponible.</p>
+            {% endif %}
+        </div>
+
+        <!-- Badge et Titre -->
+        <div class="product-details">
+            <span class="badge">Fiche produit</span>
+            <h2>{{ inventaire.materiaux }}</h2>
+            <h4>{{ inventaire.description }}</h4>
+
+            <!-- Tableau des détails -->
+            <table>
+                <tr>
+                    <td class="label">Quantité reservée</td>
+                    <td>{{ reservation.quantiteReservee }} {{ inventaire.uniteQuantite }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Dimensions</td>
+                    <td>{{ inventaire.largeur }} x {{ inventaire.longueur }} x {{ inventaire.hauteur }}<br>
+                        <small>largeur x longueur x hauteur</small>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">État</td>
+                    <td>{{ inventaire.etat }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Poids (kg)</td>
+                    <td>{{ inventaire.poids }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Statut</td>
+                    <td>{{ inventaire.actions }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Provenance</td>
+                    <td>{{ inventaire.provenance ? inventaire.provenance.nom : 'Non défini' }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

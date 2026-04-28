@@ -1,0 +1,76 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const flashMessages = document.querySelectorAll(".flash-message");
+            flashMessages.forEach(function (message) {
+                setTimeout(function () {
+                    message.style.transition = "opacity 1s ease-out";
+                    message.style.opacity = "0";
+                    setTimeout(function () {
+                        message.style.display = "none";
+                    }, 1000);
+                }, 3000);
+            });
+        });
+    </script>
+
+    <div class="container mt-4">
+        <h2>Informations personnelles</h2>
+        <form method="post" action="{{ path('app_infos_millenium') }}">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <label for="nom">Nom :</label>
+            <input type="text" id="nom" name="nom" value="{{ app.user.nom }}" class="form-control" readonly><br>
+
+            <label for="prenom">Prénom :</label>
+            <input type="text" id="prenom" name="prenom" value="{{ app.user.prenom }}" class="form-control" readonly><br>
+
+            <label for="username">Login :</label>
+            <input type="text" id="username" name="username" value="{{ app.user.login }}" class="form-control" readonly><br>
+
+            <label for="password">Nouveau mot de passe :</label>
+            <input type="password" id="password" name="password" class="form-control"><br>
+
+            <label for="confirm_password">Confirmer le mot de passe :</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control"><br>
+
+            <p id="message" style="color:red;"></p>
+
+            <input type="submit" value="Changer le mot de passe" id="submit-btn" class="btn btn-primary form-control" disabled>
+        </form>
+
+    </div>
+
+    <script>
+        const password = document.getElementById('password');
+        const confirm = document.getElementById('confirm_password');
+        const message = document.getElementById('message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function checkPasswords() {
+            if (password.value && confirm.value) {
+                if (password.value !== confirm.value) {
+                    message.textContent = " Les mots de passe ne correspondent pas.";
+                    submitBtn.disabled = true;
+                } else {
+                    message.textContent = "";
+                    submitBtn.disabled = false;
+                }
+            } else {
+                message.textContent = "";
+                submitBtn.disabled = true;
+            }
+        }
+
+        password.addEventListener('input', checkPasswords);
+        confirm.addEventListener('input', checkPasswords);
+    </script>
+
+{% endblock %}

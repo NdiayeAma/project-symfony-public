@@ -1,0 +1,10 @@
+
+{% block body %}
+    <h1>Réserver l'Inventaire: {{ inventaire.materiaux }}</h1>
+    <p>Quantité disponible: {{ quantiteDisponible }}</p>
+
+    {{ form_start(form) }}
+    {{ form_row(form.quantite) }}
+    <button type="submit" class="btn btn-primary">Réserver</button>
+    {{ form_end(form) }}
+{% endblock %}

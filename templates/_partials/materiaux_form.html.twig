@@ -1,0 +1,223 @@
+{# Template partiel réutilisable pour la section Bois + Matériaux #}
+
+<div class="mb-4">
+    <h3 class="h5 mb-3">🌲 Bois</h3>
+    
+    <div id="boisSection">
+        <div class="mb-3">
+            <label class="form-label">Types de bois et formats</label>
+            <p class="text-muted small">Pour chaque type de bois, cochez la case puis spécifiez son format et volume.</p>
+        </div>
+        
+        {% set boisTypes = [
+            {id: 'Massif', label: 'Bois Massif', hasPhotos: false, hasPanneaux: true},
+            {id: 'OSB', label: 'OSB', hasPhotos: false, hasPanneaux: true},
+            {id: 'Contreplaque', label: 'Contreplaqué', hasPhotos: false, hasPanneaux: true},
+            {id: 'MDF', label: 'MDF', hasPhotos: false, hasPanneaux: true},
+            {id: 'Melamine', label: 'Mélamine', hasPhotos: false, hasPanneaux: true},
+            {id: 'Agglomere', label: 'Aggloméré', hasPhotos: false, hasPanneaux: true},
+            {id: 'Parquet', label: 'Parquet', hasPhotos: true, hasPanneaux: false},
+            {id: 'Autre', label: 'Autre', hasPhotos: true, hasPanneaux: false}
+        ] %}
+        
+        {% for type in boisTypes %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <div class="form-check">
+                    <input class="form-check-input bois-type-check" type="checkbox" 
+                           id="typeBois{{ type.id }}" 
+                           data-section="bois{{ type.id }}Section">
+                    <label class="form-check-label" for="typeBois{{ type.id }}">{{ type.label }}</label>
+                </div>
+            </div>
+            <div class="card-body" id="bois{{ type.id }}Section" style="display: none;">
+                <input type="hidden" name="materiaux[bois][{{ type.id }}][type]" value="{{ type.label }}">
+                <input type="hidden" name="materiaux[bois][{{ type.id }}][selected]" value="0" class="selected-field">
+                
+                <div class="row">
+                    <div class="col-md-{{ type.hasPanneaux ? '3' : '4' }}">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Format (L x l x H en cm)</label>
+                            <input type="text" name="materiaux[bois][{{ type.id }}][format]" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-{{ type.hasPanneaux ? '3' : '4' }}">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Volume estimé</label>
+                            <input type="text" name="materiaux[bois][{{ type.id }}][volume]" class="form-control">
+                        </div>
+                    </div>
+                    {% if type.hasPanneaux %}
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Poids estimé (en kg)</label>
+                            <input type="number" name="materiaux[bois][{{ type.id }}][poids]" class="form-control" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Nombre de panneaux</label>
+                            <input type="number" name="materiaux[bois][{{ type.id }}][nombrePanneaux]" class="form-control" min="0">
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Nombre de palettes</label>
+                            <input type="number" name="materiaux[bois][{{ type.id }}][nombrePalette]" class="form-control" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="materiaux[bois][{{ type.id }}][ficheTechnique]" value="1">
+                            <label class="form-check-label">Fiche technique présente</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="mb-4">
+    <h3 class="h5 mb-3">🧱 Autres matériaux</h3>
+    
+    <div class="mb-3">
+        <label class="form-label">Types de matériaux et formats</label>
+        <p class="text-muted small">Pour chaque type de matériau, cochez la case puis spécifiez son format et volume.</p>
+    </div>
+    
+    {% set materiauxTypes = [
+        {id: 'Metal', label: 'Métal', hasPhotos: false, hasPanneaux: true},
+        {id: 'Moquette', label: 'Moquette', hasPhotos: true, hasPanneaux: false},
+        {id: 'Bache', label: 'Bâche', hasPhotos: true, hasPanneaux: false},
+        {id: 'Isolant', label: 'Isolant', hasPhotos: true, hasPanneaux: false},
+        {id: 'BA13', label: 'BA13', hasPhotos: true, hasPanneaux: false},
+        {id: 'Tissu', label: 'Coton gratté', hasPhotos: true, hasPanneaux: false},
+        {id: 'Mobilier', label: 'Mobilier', hasPhotos: true, hasPanneaux: false},
+        {id: 'Autre', label: 'Autre', hasPhotos: true, hasPanneaux: true}
+    ] %}
+    
+    {% for type in materiauxTypes %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <div class="form-check">
+                <input class="form-check-input materiaux-type-check" type="checkbox" 
+                       id="typeMateriaux{{ type.id }}" 
+                       data-section="materiaux{{ type.id }}Section">
+                <label class="form-check-label" for="typeMateriaux{{ type.id }}">{{ type.label }}</label>
+            </div>
+        </div>
+        <div class="card-body" id="materiaux{{ type.id }}Section" style="display: none;">
+            <input type="hidden" name="materiaux[materiaux][{{ type.id }}][type]" value="{{ type.label }}">
+            <input type="hidden" name="materiaux[materiaux][{{ type.id }}][selected]" value="0" class="selected-field">
+            
+            <div class="row">
+                <div class="col-md-{{ type.hasPanneaux ? '3' : '4' }}">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Format (L x l x H en cm)</label>
+                        <input type="text" name="materiaux[materiaux][{{ type.id }}][format]" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-{{ type.hasPanneaux ? '3' : '4' }}">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Volume estimé </label>
+                        <input type="text" name="materiaux[materiaux][{{ type.id }}][volume]" class="form-control">
+                    </div>
+                </div>
+                {% if type.hasPanneaux %}
+                <div class="col-md-3">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Poids estimé (en kg)</label>
+                        <input type="number" name="materiaux[materiaux][{{ type.id }}][poids]" class="form-control" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Nombre de panneaux</label>
+                        <input type="number" name="materiaux[materiaux][{{ type.id }}][nombrePanneaux]" class="form-control" min="0">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Nombre de palettes</label>
+                        <input type="number" name="materiaux[materiaux][{{ type.id }}][nombrePalette]" class="form-control" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="materiaux[materiaux][{{ type.id }}][ficheTechnique]" value="1">
+                        <label class="form-check-label">Fiche technique présente</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mb-3">
+    <h3 class="h5 mb-3">✅ Statut</h3>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="confirmation" name="confirmation" value="1">
+        <label class="form-check-label" for="confirmation">
+            Confirmation reçue
+        </label>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="reception" name="reception" value="1">
+        <label class="form-check-label" for="reception">
+            Matériaux réceptionnés
+        </label>
+    </div>
+</div>
+
+<script>
+// Gestion des cases à cocher pour les types de bois
+document.addEventListener('DOMContentLoaded', function() {
+    const boisTypeChecks = document.querySelectorAll('.bois-type-check');
+    
+    boisTypeChecks.forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            const section = document.getElementById(this.dataset.section);
+            const selectedField = section.querySelector('.selected-field');
+            
+            if (this.checked) {
+                section.style.display = 'block';
+                selectedField.value = '1';
+            } else {
+                section.style.display = 'none';
+                selectedField.value = '0';
+            }
+        });
+    });
+    
+    // Gestion des cases à cocher pour les types de matériaux
+    const materiauxTypeChecks = document.querySelectorAll('.materiaux-type-check');
+    materiauxTypeChecks.forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            const section = document.getElementById(this.dataset.section);
+            const selectedField = section.querySelector('.selected-field');
+            
+            if (this.checked) {
+                section.style.display = 'block';
+                selectedField.value = '1';
+            } else {
+                section.style.display = 'none';
+                selectedField.value = '0';
+            }
+        });
+    });
+});
+</script>
+

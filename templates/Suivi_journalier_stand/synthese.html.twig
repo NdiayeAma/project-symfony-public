@@ -1,0 +1,392 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Synthèse{% endblock %}
+
+{% block body %}
+    <head>
+        <meta charset="utf-8">
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    </head>
+
+    <style>
+        .synthese-wrapper {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f8ff;
+            color: #333;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1976d2;
+        }
+
+        /* Petit formulaire */
+        .filter-form {
+            background-color: #e3f2fd;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            width: 70%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .filter-form label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .filter-form select,
+        .filter-form input {
+            font-size: 14px;
+            padding: 5px 10px;
+            height: auto;
+        }
+
+        h2 {
+            margin-top: 40px;
+            color: #1565c0;
+            border-bottom: 2px solid #1976d2;
+            padding-bottom: 5px;
+        }
+
+        h4 {
+            margin-top: 25px;
+            color: #1e88e5;
+        }
+
+        /* Rendre le tableau responsive */
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        table {
+            min-width: 600px;
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            font-weight: bold;
+            border-bottom: 2px solid #bbdefb;
+        }
+
+        td {
+            border-bottom: 1px solid #eeeeee;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td:nth-child(6) {
+            max-width: 250px;
+            word-wrap: break-word;
+        }
+
+        .hall-summary {
+            margin-bottom: 30px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .hall-header {
+            background-color: #e3f2fd;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hall-header:hover {
+            background-color: #bbdefb;
+        }
+
+        .hall-content {
+            display: none;
+            padding: 15px;
+        }
+
+        .hall-content.active {
+            display: block;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-icon.active {
+            transform: rotate(180deg);
+        }
+
+        .total-general {
+            background-color: #e3f2fd;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .total-general table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .total-general th {
+            background-color: #1976d2;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .total-general td {
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            background-color: #ffffff;
+        }
+    </style>
+
+    <div class="synthese-wrapper">
+
+        <h1>Synthèse des suivis</h1>
+        {# Total cumulé jusqu'à la date sélectionnée #}
+        <div class="total-general">
+            <h4 style="color:#1976d2; text-align:center;">Total cumulé jusqu'à la date sélectionnée</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sacs distribués</th>
+                        <th>Fiches distribués</th>
+                        <th>Bidons donnés</th>
+                        <th>Bacs donnés</th>
+                        <th>Bidons récupérés</th>
+                        <th>Bacs récupérés</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ totalCumul.sacs }}</td>
+                        <td>{{ totalCumul.plans }}</td>
+                        <td>{{ totalCumul.bidons }}</td>
+                        <td>{{ totalCumul.bacs }}</td>
+                        <td>{{ totalCumul.bidonsRecuperes }}</td>
+                        <td>{{ totalCumul.bacsRecuperes }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form method="post" action="{{ path('app_synthese_suivi_journalier') }}" class="filter-form">
+            <div class="row align-items-end">
+                <div class="col-md-6">
+                    <label for="evenement" class="form-label">Événement</label>
+                    <select id="evenement" name="evenement" class="form-select" required>
+                        <option value="">Tous les événements</option>
+                        {% for evenement in evenements %}
+                            <option value="{{ evenement.id }}"
+                                    {% if app.request.get('evenement') == evenement.id %} selected {% endif %}>
+                                {{ evenement.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="date" class="form-label">Date</label>
+                    <input type="date" id="date" name="date" class="form-control"
+                           value="{{ app.request.get('date') }}">
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12 text-center">
+                    <button type="submit" class="btn btn-primary me-2">Filtrer</button>
+                    <button type="button" id="exporter-btn" class="btn btn-success">Exporter</button>
+                </div>
+            </div>
+
+
+        </form>
+
+        {% if grouped is empty %}
+            <div class="alert alert-info text-center mt-5">
+                Aucun suivi trouvé pour ces critères.
+            </div>
+        {% else %}
+            {# Total général #}
+            <div class="total-general">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sacs distribués</th>
+                            <th>Fiches distribués</th>
+                            <th>Bidons donnés</th>
+                            <th>Bacs donnés</th>
+                            <th>Bidons récupérés</th>
+                            <th>Bacs récupérés</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            {% set totalGeneralSacs = 0 %}
+                            {% set totalGeneralPlans = 0 %}
+                            {% set totalGeneralBidons = 0 %}
+                            {% set totalGeneralBacs = 0 %}
+                            {% set totalGeneralBidonsRecuperes = 0 %}
+                            {% set totalGeneralBacsRecuperes = 0 %}
+
+                            {% for date, halls in grouped %}
+                                {% for hall, stands in halls %}
+                                    {% for stand, suivis in stands %}
+                                        {% for s in suivis %}
+                                            {% set totalGeneralSacs = totalGeneralSacs + (s.sacsDistribues ?? 0) %}
+                                            {% set totalGeneralPlans = totalGeneralPlans + (s.plansDistribues ?? 0) %}
+                                            {% set totalGeneralBidons = totalGeneralBidons + (s.bidonDonne ?? 0) %}
+                                            {% set totalGeneralBacs = totalGeneralBacs + (s.bacDonne ?? 0) %}
+                                            {% set totalGeneralBidonsRecuperes = totalGeneralBidonsRecuperes + (s.bidonsrecuperes ?? 0) %}
+                                            {% set totalGeneralBacsRecuperes = totalGeneralBacsRecuperes + (s.bacsrecuperes ?? 0) %}
+                                        {% endfor %}
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endfor %}
+
+                            <td>{{ totalGeneralSacs }}</td>
+                            <td>{{ totalGeneralPlans }}</td>
+                            <td>{{ totalGeneralBidons }}</td>
+                            <td>{{ totalGeneralBacs }}</td>
+                            <td>{{ totalGeneralBidonsRecuperes }}</td>
+                            <td>{{ totalGeneralBacsRecuperes }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {# Détails par hall #}
+            {% for date, halls in grouped %}
+                <h2>Date : {{ date }}</h2>
+                {% for hall, stands in halls %}
+                    <div class="hall-summary">
+                        <div class="hall-header" onclick="toggleHall('{{ hall|replace({' ': '_'}) }}')">
+                            <h4>Hall : {{ hall }}</h4>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="hall-content" id="{{ hall|replace({' ': '_'}) }}-content">
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>N° stand</th>
+                                            <th>Stand</th>
+                                            <th>Sacs distribués</th>
+                                            <th>Fiches distribués</th>
+                                            <th>Bidons donnés</th>
+                                            <th>Bacs donnés</th>
+                                            <th>Bidons récupérés</th>
+                                            <th>Bacs récupérés</th>
+                                            <th>Commentaire</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set totalSacs = 0 %}
+                                        {% set totalPlans = 0 %}
+                                        {% set totalBidons = 0 %}
+                                        {% set totalBacs = 0 %}
+                                        {% set totalBidonsRecuperes = 0 %}
+                                        {% set totalBacsRecuperes = 0 %}
+
+                                        {% for stand, suivis in stands %}
+                                            {% for s in suivis %}
+                                                <tr>
+                                                    <td>{{ s.stand ? (s.stand.numero ?? '—') : '—' }}</td>
+                                                    <td>{{ stand }}</td>
+                                                    <td>{{ s.sacsDistribues ?? 0 }}</td>
+                                                    <td>{{ s.plansDistribues ?? 0 }}</td>
+                                                    <td>{{ s.bidonDonne ?? 0 }}</td>
+                                                    <td>{{ s.bacDonne ?? 0 }}</td>
+                                                    <td>{{ s.bidonsrecuperes ?? 0 }}</td>
+                                                    <td>{{ s.bacsrecuperes ?? 0 }}</td>
+                                                    <td>{{ s.commentaire ?? '—' }}</td>
+                                                </tr>
+
+                                                {% set totalSacs = totalSacs + (s.sacsDistribues ?? 0) %}
+                                                {% set totalPlans = totalPlans + (s.plansDistribues ?? 0) %}
+                                                {% set totalBidons = totalBidons + (s.bidonDonne ?? 0) %}
+                                                {% set totalBacs = totalBacs + (s.bacDonne ?? 0) %}
+                                                {% set totalBidonsRecuperes = totalBidonsRecuperes + (s.bidonsrecuperes ?? 0) %}
+                                                {% set totalBacsRecuperes = totalBacsRecuperes + (s.bacsrecuperes ?? 0) %}
+                                            {% endfor %}
+                                        {% endfor %}
+
+                                        <tr style="background-color: #e8f0fe; font-weight: bold;">
+                                            <td></td>
+                                            <td>Total Hall</td>
+                                            <td>{{ totalSacs }}</td>
+                                            <td>{{ totalPlans }}</td>
+                                            <td>{{ totalBidons }}</td>
+                                            <td>{{ totalBacs }}</td>
+                                            <td>{{ totalBidonsRecuperes }}</td>
+                                            <td>{{ totalBacsRecuperes }}</td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        {% endif %}
+    </div>
+    <script>
+        document.getElementById('exporter-btn').addEventListener('click', function () {
+            const evenement = document.getElementById('evenement').value;
+            const date = document.getElementById('date').value;
+
+            let url = "{{ path('app_synthese_suivi_journalier_export') }}";
+            let params = [];
+
+            if (evenement) {
+                params.push('evenement=' + encodeURIComponent(evenement));
+            }
+            if (date) {
+                params.push('date=' + encodeURIComponent(date));
+            }
+
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+
+            window.location.href = url;
+        });
+
+        function toggleHall(hallId) {
+            const content = document.getElementById(hallId + '-content');
+            const icon = content.previousElementSibling.querySelector('.toggle-icon');
+            
+            content.classList.toggle('active');
+            icon.classList.toggle('active');
+        }
+    </script>
+
+{% endblock %}

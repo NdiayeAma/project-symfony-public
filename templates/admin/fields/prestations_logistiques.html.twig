@@ -1,0 +1,47 @@
+{% if value is not empty and value|length > 0 %}
+    <div class="prestations-admin">
+        {% set prestationsActives = value|filter(p => p.actif) %}
+        {% if prestationsActives|length > 0 %}
+            <div class="prestations-badges">
+                {% for prestation in prestationsActives %}
+                    <span class="badge bg-info me-1 mb-1" title="{{ prestation.nom }}">
+                        {% if prestation.type == 'chariot_elevateur' %}
+                            <i class="bi bi-truck me-1"></i>
+                        {% elseif prestation.type == 'manutention' %}
+                            <i class="bi bi-people me-1"></i>
+                        {% elseif prestation.type == 'livraison_idf' %}
+                            <i class="bi bi-geo-alt me-1"></i>
+                        {% else %}
+                            <i class="bi bi-box me-1"></i>
+                        {% endif %}
+                        {{ prestation.nom|length > 30 ? prestation.nom|slice(0, 30) ~ '...' : prestation.nom }}
+                    </span>
+                {% endfor %}
+            </div>
+            <small class="text-muted d-block mt-1">
+                {{ prestationsActives|length }} prestation(s) sélectionnée(s)
+            </small>
+        {% else %}
+            <span class="text-muted">Aucune prestation active</span>
+        {% endif %}
+    </div>
+{% else %}
+    <span class="text-muted">Aucune prestation</span>
+{% endif %}
+
+<style>
+.prestations-admin .prestations-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.prestations-admin .badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+.prestations-admin .badge i {
+    font-size: 0.8rem;
+}
+</style> 

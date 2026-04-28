@@ -1,0 +1,394 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Synthèse{% endblock %}
+
+{% block body %}
+    <head>
+        <meta charset="utf-8">
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <style>
+            @import url('https://fonts.googleapis.com/css?family=Barlow:700&display=swap');
+            
+            body {
+                margin: 0;
+                font-family: 'Barlow', Arial, sans-serif;
+                background-color: #ffffff;
+                position: relative;
+                min-height: 100vh;
+            }
+
+            /* Style spécifique pour le tableau header */
+            .header-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+                margin-top: 30px;
+                background: white;
+            }
+
+            .header-logo-cell {
+                width: 200px;
+                text-align: left;
+                vertical-align: middle;
+                padding: 0;
+            }
+
+            .header-logo-img {
+                height: 100px;
+            }
+
+            .header-title-cell {
+                text-align: center;
+                vertical-align: middle;
+                width: auto;
+                padding: 0;
+            }
+
+            .main-title {
+                font-family: 'Barlow', Arial, sans-serif;
+                font-size: 18pt;
+                font-weight: bold;
+                color: #222;
+                letter-spacing: 0;
+                margin-bottom: 10px;
+                text-align: center;
+                width: 100%;
+            }
+
+            .report-date {
+                font-family: 'Barlow', Arial, sans-serif;
+                font-size: 15pt;
+                color: #444;
+                font-weight: normal;
+                text-align: center;
+                letter-spacing: 0;
+            }
+
+            /* Style pour les autres tableaux */
+            .table-wrapper {
+                overflow-x: auto;
+                width: 100%;
+                margin-bottom: 30px;
+                background-color: #ffffff;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            }
+
+            .data-table {
+                width: 100%;
+                border-collapse: collapse;
+                background-color: #ffffff;
+            }
+
+            .data-table th, .data-table td {
+                padding: 12px;
+                text-align: left;
+                font-size: 13px;
+                border: 1px solid #e0e0e0;
+            }
+
+            .data-table th {
+                background-color: #f8f9fa;
+                color: #3565AE;
+                font-weight: bold;
+            }
+
+            .data-table tr:nth-child(even) {
+                background-color: #f8f9fa;
+            }
+
+            .footer-legal {
+                width: 100%;
+                text-align: center;
+                font-family: 'Barlow', Arial, sans-serif;
+                font-size: 8px;
+                color: #444;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                padding: 10px 0;
+                letter-spacing: 0;
+            }
+
+            .fieldsetcustom {
+                border: none;
+                padding: 15px;
+                margin: 20px 0;
+                background-color: #f8f9fa;
+                border-radius: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            h2 {
+                color: #3565AE;
+                font-size: 16pt;
+                margin-top: 30px;
+                margin-bottom: 15px;
+                font-family: 'Barlow', Arial, sans-serif;
+            }
+
+            h4 {
+                color: #3565AE;
+                font-size: 14pt;
+                margin-top: 20px;
+                margin-bottom: 10px;
+                font-family: 'Barlow', Arial, sans-serif;
+            }
+
+            p {
+                font-family: 'Barlow', Arial, sans-serif;
+                margin-bottom: 0;
+            }
+
+            .card-title {
+                margin: 0 0 5px 0;
+                font-family: 'Barlow', Arial, sans-serif;
+            }
+
+            .new-page {
+                page-break-before: always;
+                margin-top: 40px;
+                position: relative;
+                min-height: 100vh;
+            }
+
+            .detail-collecte {
+                position: absolute;
+                bottom: 200px;
+                left: 15px;
+                width: 100%;
+            }
+
+            .detail-collecte h4 {
+                color: rgb(0, 0, 0);
+                margin-bottom: 15px;
+            }
+
+            .total-general {
+                margin-bottom: 30px;
+                background-color: #f8f9fa;
+                border-radius: 8px;
+                padding: 15px;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .total-general table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .total-general th {
+                background-color: #3565AE;
+                color: white;
+                padding: 10px;
+                text-align: center;
+                font-weight: bold;
+            }
+
+            .total-general td {
+                padding: 10px;
+                text-align: center;
+                font-weight: bold;
+                background-color: #ffffff;
+                border: 1px solid #e0e0e0;
+            }
+        </style>
+    </head>
+
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                <img src="{{ base64Image2 }}" alt="Logo" class="header-logo-img">
+            </td>
+            <td class="header-title-cell">
+                <div class="main-title">RAPPORT JOURNALIER</div>
+                <div class="report-date">{{ evenementselectionne.nom }}</div>
+            </td>
+            <td class="header-logo-cell"></td>
+        </tr>
+    </table>
+    
+    {% set dateDuJour = (grouped|length > 0) ? (grouped|keys)[0] : null %}
+    {% if dateDuJour %}
+        <div style="text-align:center; font-size:15pt; color:#3565AE; margin-bottom: 10px;">
+            Date : {{ dateDuJour|date('d/m/Y') }}
+        </div>
+    {% endif %}
+    {% if grouped is empty %}
+        <div class="fieldsetcustom">
+            <p class="text-center">Aucun suivi trouvé pour ces critères.</p>
+        </div>
+    {% else %}
+        {# Total général #}
+        <div class="total-general">
+            <h4 style="color:#3565AE; text-align:center;">Cumul global</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sacs distribués</th>
+                        {# <th>Fiches distribués</th> #}
+                        <th>Bidons donnés</th> 
+                        <th>Bacs donnés</th>
+                        {#<th>Bidons récupérés</th>
+                        <th>Bacs récupérés</th> #}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ totalCumul.sacs }}</td>
+                        {# <td>{{ totalCumul.plans }}</td> #}
+                        <td>{{ totalCumul.bidons }}</td>
+                        <td>{{ totalCumul.bacs }}</td>
+                        {# <td>{{ totalCumul.bidonsRecuperes }}</td>
+                        <td>{{ totalCumul.bacsRecuperes }}</td> #}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {# Total du jour #}
+        <div class="total-general">
+            <h4 style="color:#3565AE; text-align:center;">Total du jour</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sacs distribués</th>
+                        {# <th>Fiches distribués</th> #}
+                        <th>Bidons donnés</th>
+                        <th>Bacs donnés</th>
+                        {#<th>Bidons récupérés</th>
+                        <th>Bacs récupérés</th> #}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% set totalGeneralSacs = 0 %}
+                        {% set totalGeneralPlans = 0 %}
+                        {% set totalGeneralBidons = 0 %}
+                        {% set totalGeneralBacs = 0 %}
+                        {% set totalGeneralBidonsRecuperes = 0 %}
+                        {% set totalGeneralBacsRecuperes = 0 %}
+                        {% for date, halls in grouped %}
+                            {% for hall, stands in halls %}
+                                {% for stand, suivis in stands %}
+                                    {% for s in suivis %}
+                                        {% set totalGeneralSacs = totalGeneralSacs + (s.sacsDistribues ?? 0) %}
+                                        {% set totalGeneralPlans = totalGeneralPlans + (s.plansDistribues ?? 0) %}
+                                        {% set totalGeneralBidons = totalGeneralBidons + (s.bidonDonne ?? 0) %}
+                                        {% set totalGeneralBacs = totalGeneralBacs + (s.bacDonne ?? 0) %}
+                                        {% set totalGeneralBidonsRecuperes = totalGeneralBidonsRecuperes + (s.bidonsrecuperes ?? 0) %}
+                                        {% set totalGeneralBacsRecuperes = totalGeneralBacsRecuperes + (s.bacsrecuperes ?? 0) %}
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endfor %}
+                        {% endfor %}
+                        <td>{{ totalGeneralSacs }}</td>
+                        <td>{{ totalGeneralBidons }}</td>
+                        <td>{{ totalGeneralBacs }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% for date, halls in grouped %}
+            <div class="fieldsetcustom">
+                {% for hall, stands in halls %}
+                    <h4>Hall : {{ hall }}</h4>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>N° stand</th>
+                                <th>Stand</th>
+                                <th>Sacs distribués</th>
+                                {#<th>Fiches distribués</th> #}
+                                <th>Bidons donnés</th>
+                                <th>Bacs donnés</th>
+                                {#<th>Bidons récupérés</th>
+                                <th>Bacs récupérés</th> #}
+                                <th>Commentaire</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% set totalSacs = 0 %}
+                            {% set totalPlans = 0 %}
+                            {% set totalBidons = 0 %}
+                            {% set totalBacs = 0 %}
+                            {% set totalBidonsRecuperes = 0 %}
+                            {% set totalBacsRecuperes = 0 %}
+
+                            {% for stand, suivis in stands %}
+                                {% for s in suivis %}
+                                    <tr>
+                                        <td>{{ s.stand ? (s.stand.numero ?? '—') : '—' }}</td>
+                                        <td>{{ stand }}</td>
+                                        <td>{{ s.sacsDistribues ?? 0 }}</td>
+                                        {# <td>{{ s.plansDistribues ?? 0 }}</td> #}
+                                       <td>{{ s.bidonDonne ?? 0 }}</td>
+                                        <td>{{ s.bacDonne ?? 0 }}</td>
+                                        {#  <td>{{ s.bidonsrecuperes ?? 0 }}</td>
+                                        <td>{{ s.bacsrecuperes ?? 0 }}</td> #}
+                                        <td>{{ s.commentaire ?? '—' }}</td>
+                                    </tr>
+
+                                    {% set totalSacs = totalSacs + (s.sacsDistribues ?? 0) %}
+                                    {% set totalPlans = totalPlans + (s.plansDistribues ?? 0) %}
+                                    {% set totalBidons = totalBidons + (s.bidonDonne ?? 0) %}
+                                    {% set totalBacs = totalBacs + (s.bacDonne ?? 0) %}
+                                    {% set totalBidonsRecuperes = totalBidonsRecuperes + (s.bidonsrecuperes ?? 0) %}
+                                    {% set totalBacsRecuperes = totalBacsRecuperes + (s.bacsrecuperes ?? 0) %}
+                                {% endfor %}
+                            {% endfor %}
+
+                            <tr style="background-color: #e8f0fe; font-weight: bold;">
+                                <td></td>
+                                <td>Total Hall</td>
+                                <td>{{ totalSacs }}</td>
+                                {# <td>{{ totalPlans }}</td> #}
+                                 <td>{{ totalBidons }}</td>
+                                <td>{{ totalBacs }}</td>
+                                {#  <td>{{ totalBidonsRecuperes }}</td>
+                                <td>{{ totalBacsRecuperes }}</td> #}
+                                <td></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="new-page">
+        <table class="header-table">
+            <tr>
+                <td class="header-logo-cell">
+                    <img src="{{ base64Image2 }}" alt="Logo" class="header-logo-img">
+                </td>
+                <td class="header-title-cell">
+                    <div class="main-title">RAPPORT JOURNALIER</div>
+                    <div class="report-date">{{ evenementselectionne.nom }}</div>
+                </td>
+                <td class="header-logo-cell"></td>
+            </tr>
+        </table>
+
+        <div class="fieldsetcustom">
+            <h4 style="color: red;">Observations et Recommandations :</h4>
+        </div>
+
+        <div class="detail-collecte">
+            <h4>Détail de la collecte :</h4>
+        </div>
+
+        <div class="footer-legal">
+            Code NAF (APE) 3821Z - N° RCS 920 511 557 - Paris - SAS au capital social de 5000 € - Siret : 92051155700018 - N° TVA FR70920511557
+        </div>
+    </div>
+
+{% endblock %}

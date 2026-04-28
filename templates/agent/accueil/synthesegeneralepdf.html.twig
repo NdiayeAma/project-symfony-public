@@ -1,0 +1,314 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block body %}
+<head>
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            var clientSelect = document.getElementById('clientSelect');
+            var siteSelect = document.getElementById('siteSelect');
+            var hallSelect = document.getElementById('hallSelect');
+            var evenementSelect = document.getElementById('evenementSelect');
+
+            clientSelect.addEventListener('change', function () {
+                var clientId = clientSelect.value;
+
+                fetch('/get_evenements_by_client/' + clientId)
+                    .then(response => response.json())
+                    .then(data => {
+                        evenementSelect.innerHTML = '';
+                        var option = document.createElement('option');
+                        option.value = '';
+                        option.text = 'Tous les événements';
+                        evenementSelect.appendChild(option);
+
+                        data.forEach(function (evenement) {
+                            var option = document.createElement('option');
+                            option.value = evenement.id;
+                            option.text = evenement.nom;
+                            evenementSelect.appendChild(option);
+                        });
+
+                        evenementSelect.dispatchEvent(new Event('change'));
+                    });
+            });
+
+            evenementSelect.addEventListener('change', function () {
+                var evenementId = evenementSelect.value;
+
+                fetch('/get_sites_by_evenement/' + evenementId)
+                    .then(response => response.json())
+                    .then(data => {
+                        siteSelect.innerHTML = '';
+                        var option = document.createElement('option');
+                        option.value = '';
+                        option.text = 'Tous les sites';
+                        siteSelect.appendChild(option);
+
+                        data.forEach(function (site) {
+                            var option = document.createElement('option');
+                            option.value = site.id;
+                            option.text = site.nom;
+                            siteSelect.appendChild(option);
+                        });
+
+                        siteSelect.dispatchEvent(new Event('change'));
+                    });
+            });
+
+            siteSelect.addEventListener('change', function () {
+                hallSelect.innerHTML = '';
+                var siteId = siteSelect.value;
+
+                fetch('/get_centres_by_site/' + siteId)
+                    .then(response => response.json())
+                    .then(data => {
+                        hallSelect.innerHTML = '';
+                        var option = document.createElement('option');
+                        option.value = '';
+                        option.text = 'Tous les centres de tri';
+                        hallSelect.appendChild(option);
+
+                        data.forEach(function (centre) {
+                            var option = document.createElement('option');
+                            option.value = centre.id;
+                            option.text = centre.nom;
+                            hallSelect.appendChild(option);
+                        });
+                    });
+            });
+        });
+    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-size:12px;
+        }
+        .card-img-top {
+            width: 50px;
+            height: 50px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .info-section {
+            padding-bottom: 5px;
+        }
+        .info-section strong {
+            color: #3565AE;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        th, td {
+            padding: 5px;
+            text-align: left;
+            vertical-align: top;
+            width: 33.33%; /* Each cell takes up one third of the row */
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+            margin: 5px;
+            position: relative;
+            min-height: 80px;
+        }
+        .card-title {
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+        .card-text {
+            font-size: 0.8em;
+            line-height: 1.2;
+        }
+        .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+        .logo-container img {
+            height: 75px;
+            width: auto;
+            margin: 0 10px;
+        }
+        .logo-left {
+            position: relative;
+            top: 10px;
+        }
+        .logo-center {
+            position: relative;
+            top: -20px;
+        }
+        .logo-right {
+            position: relative;
+            top: 10px;
+        }
+        .header {
+            width: 100%;
+            padding: 10px;
+            background-color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .fieldsetcustom {
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px solid #ddd;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .contact-info {
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background-color: white;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<div class="header">
+            <div class="logo-container">
+                <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left">
+                <img src="{{ base64Image3 }}" alt="Logo Société 3" class="logo-center">
+                <img src="{{ base64Image2 }}" alt="Logo Société 2" class="logo-right">
+            </div>
+            <h1>{{ previoussite.nom }}</h1>
+        </div>
+<fieldset class="fieldsetcustom">
+<form method="get">
+            <div style="padding-bottom: 20px">
+                
+                <strong style="color: #3565AE"> Client : </strong>{% if previousclient is not empty %}{{ previousclient.nom }}{% else %}Sélectionner les clients{% endif %} <br>
+                <strong style="color: #3565AE"> Événement : </strong>{% if previousevenement is not empty %}{{ previousevenement.nom }}{% else %}Sélectionner un événement{% endif %} <br>
+                <strong style="color: #3565AE"> Centre de tri : </strong>{% if previoushall is not empty %}{{ previoushall.nom }}{% else %}Tous les centres de tri{% endif %}<br>
+                <strong style="color: #3565AE"> Total déchet : </strong> {{ cumulpoids }} T<br>
+                                <strong style="color: #3565AE" > Période:  </strong> 
+ {% if datedebut is empty and datedefin is not empty %}
+    Du {{ datemin|date('Y-m-d') }} au {{ datedefin|date('Y-m-d') }}
+{% elseif datedebut is empty and datedefin is empty %}
+    Du {{ datemin|date('Y-m-d') }} au {{ datemax|date('Y-m-d') }}
+{% elseif datedebut is not empty and datedefin is empty %}
+    Du {{ datedebut|date('Y-m-d') }} au {{ datemax|date('Y-m-d') }}
+{% elseif datedebut is not empty and datedefin is not empty %}
+    Du {{ datedebut|date('Y-m-d') }} au {{ datedefin|date('Y-m-d') }}
+{% endif %}
+
+    <br>
+
+
+       {% if previousmatiere is not empty %} <strong style="color: #3565AE">Déchet :</strong> {{ previousmatiere }}{% else %}{% endif %}
+    
+</form>
+<hr>
+<div class="container">
+    <table>
+        {% for row in cumul_poids %}
+            {% if loop.index0 % 3 == 0 %}
+                <tr>
+            {% endif %}
+            <td>
+                <div class="card h-100">
+                    {% if row.matiere == 'CARTON' %}
+                        <img src="{{ images['CARTON'] }}" class="card-img-top" alt="Image de Carton"/>
+                    {% elseif row.matiere == 'PLASTIQUE SOUPLE' %}
+                        <img src="{{ images['PLASTIQUE SOUPLE'] }}" class="card-img-top" alt="Image de Plastique souple"/>
+                    {% elseif row.matiere == 'BOIS' %}
+                        <img src="{{ images['BOIS'] }}" class="card-img-top" alt="Image de Bois"/>
+                    {% elseif row.matiere == 'PET' %}
+                        <img src="{{ images['PET'] }}" class="card-img-top" alt="Image de PET"/>
+                    {% elseif row.matiere == 'CANETTE' %}
+                        <img src="{{ images['CANETTE'] }}" class="card-img-top" alt="Image de Canettes"/>
+                    {% elseif row.matiere == 'VERRE' %}
+                        <img src="{{ images['Verre'] }}" class="card-img-top" alt="Image de Verre"/>
+                    {% elseif row.matiere == 'MOQUETTE' %}
+                        <img src="{{ images['Moquette'] }}" class="card-img-top" alt="Image de Moquette"/>
+                    {% elseif row.matiere == 'DR' %}
+                        <img src="{{ images['DR'] }}" class="card-img-top" alt="Image de DR"/>
+                    {% elseif row.matiere == 'BIODECHET' %}
+                        <img src="{{ images['Biodechet'] }}" class="card-img-top" alt="Image de Biodechet"/>
+                    {% elseif row.matiere == 'D3EDEEE' %}
+                        <img src="{{ images['D3EDEEE'] }}" class="card-img-top" alt="Image de D3EDEEE"/>
+                    {% elseif row.matiere == 'DÉCHETS DANGEREUX' %}
+                        <img src="{{ images['Déchets dangereux'] }}" class="card-img-top" alt="Image de Déchets dangereux"/>
+                    {% elseif row.matiere == 'CATALOGUES ET JOURNAUX' %}
+                        <img src="{{ images['Catalogues et journaux'] }}" class="card-img-top" alt="Image de Catalogues et journaux"/>
+                    {% elseif row.matiere == 'DÉCHETS MÉDICAUX' %}
+                        <img src="{{ images['Déchets médicaux'] }}" class="card-img-top" alt="Image de Déchets médicaux"/>
+                    {% elseif row.matiere == 'HUILES USAGÉES' %}
+                        <img src="{{ images['Huiles usagées'] }}" class="card-img-top" alt="Image de Huiles usagées"/>
+                    {% elseif row.matiere == 'BÂCHE' %}
+                        <img src="{{ images['Bâche'] }}" class="card-img-top" alt="Image de Bâche"/>
+                    {% elseif row.matiere == 'MOBILIER' %}
+                        <img src="{{ images['Mobilier'] }}" class="card-img-top" alt="Image de Mobilier"/>
+                    {% elseif row.matiere == 'METAL' %}
+                        <img src="{{ images['METAL'] }}" class="card-img-top" alt="Image de METAL"/>
+                    {% elseif row.matiere == 'COTON GRATTE' %}
+                        <img src="{{ images['COTON GRATTE'] }}" class="card-img-top" alt="Image de COTON GRATTE"/>
+                    {% else %}
+                        <img src="{{ images['default'] }}" class="card-img-top" alt="Image par défaut"/>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ row.matiere }}</h5>
+                        <p class="card-text">
+                            {% if row.poids_total > 0 %}
+                                ------ <strong>{{ row.poids_total }} T </strong>-------
+                                <br>
+                                - Nombre de bennes : <strong> {{ row.bennessorties }} </strong>
+                            {% endif %}
+                            {% if row.poids_total < 1 and row.poids_totalbac > 0 %}
+                                ------ <strong>{{ row.poids_totalbac }} KG </strong> -------
+                                <br>
+                                - Nombre de contenants : <strong> {{ row.bacsortis }} </strong>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </td>
+            {% if loop.index0 % 3 == 2 %}
+                </tr>
+            {% endif %}
+        
+        {% if cumul_poids|length % 3 != 0 %}
+            </tr>
+        {% endif %}
+        {% endfor %}
+    </table>
+</div>
+ </fieldset>
+
+    {% if cumul_poids is empty %}
+        Aucune donnée pour le moment
+    {% endif %}
+
+        <div class="contact-info">
+        <strong>RE’UP SAS</strong><br>
+        2 square vitruve BAL 14.08 75020 Paris France<br>
+        contact@bereup.com – 06 68 83 20 98<br>
+        <a href="http://www.bereup.com">www.bereup.com</a>
+    </div>
+
+{% endblock %}

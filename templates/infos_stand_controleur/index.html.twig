@@ -1,0 +1,276 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+{% block title %}Création d'un Stand{% endblock %}
+
+{% block body %}
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 0;
+                background-color: rgb(239, 231, 243);
+                transition: background-color 0.5s ease;
+            }
+
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #ffffff;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .header img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 8px;
+                border: 2px solid #ddd;
+            }
+
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 20px;
+                color: #333;
+                text-align: center;
+            }
+
+            .form-label {
+                font-size: 0.9em;
+                color: #555;
+                margin-bottom: 5px;
+            }
+
+            .form-control, .form-select {
+                width: 100%;
+                margin-bottom: 15px;
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                background-color: #f9f9f9;
+            }
+
+            .form-check {
+                margin-bottom: 10px;
+            }
+
+            .btn-primary {
+                background-color: #3565AE;
+                border-color: #3565AE;
+                color: #fff;
+                padding: 15px 30px;
+                font-size: 1.1em;
+                border-radius: 8px;
+                border: none;
+                transition: background-color 0.3s ease, transform 0.3s ease;
+            }
+
+            .btn-primary:hover {
+                background-color: #2a4f8a;
+                transform: scale(1.05);
+            }
+
+            .alert {
+                padding: 15px;
+                margin-bottom: 20px;
+                border: 1px solid transparent;
+                border-radius: 4px;
+            }
+
+            .alert-success {
+                color: #3c763d;
+                background-color: #dff0d8;
+                border-color: #d6e9c6;
+            }
+
+            .floating-home-button {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                background-color: #3565AE;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 25px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-decoration: none;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                transition: transform 0.3s ease, background-color 0.3s ease;
+                z-index: 1000;
+                font-size: 16px;
+                font-weight: bold;
+                min-width: 100px;
+            }
+
+            .floating-home-button:hover {
+                transform: scale(1.1);
+                background-color: #2a4f8a;
+            }
+        </style>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var flashMessage = document.getElementById("flash-message");
+                if (flashMessage) {
+                    setTimeout(function() {
+                        flashMessage.style.transition = "opacity 1s ease-out";
+                        flashMessage.style.opacity = "0";
+                        setTimeout(function() {
+                            flashMessage.style.display = "none";
+                        }, 1000);
+                    }, 3000);
+                }
+
+                // Fonction pour extraire la couleur dominante de l'image
+                function getDominantColor(image) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    const width = image.width;
+                    const height = image.height;
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    context.drawImage(image, 0, 0, width, height);
+
+                    const imageData = context.getImageData(0, 0, width, height);
+                    const data = imageData.data;
+                    const colorCounts = {};
+
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i];
+                        const g = data[i + 1];
+                        const b = data[i + 2];
+                        const color = `${r},${g},${b}`;
+
+                        if (colorCounts[color]) {
+                            colorCounts[color]++;
+                        } else {
+                            colorCounts[color] = 1;
+                        }
+                    }
+
+                    let maxCount = 0;
+                    let dominantColor = '239, 231, 243';
+
+                    for (const color in colorCounts) {
+                        if (colorCounts[color] > maxCount) {
+                            maxCount = colorCounts[color];
+                            dominantColor = color;
+                        }
+                    }
+
+                    return dominantColor;
+                }
+
+                function adjustColorBrightness(color, factor) {
+                    const [r, g, b] = color.split(',').map(Number);
+                    return `${Math.min(255, Math.max(0, Math.round(r * factor)))}, 
+                            ${Math.min(255, Math.max(0, Math.round(g * factor)))}, 
+                            ${Math.min(255, Math.max(0, Math.round(b * factor)))}`;
+                }
+
+                const eventImage = document.querySelector('.header img');
+                if (eventImage) {
+                    eventImage.onload = function() {
+                        const dominantColor = getDominantColor(this);
+                        const adjustedColor = adjustColorBrightness(dominantColor, 1.2);
+                        document.body.style.backgroundColor = `rgb(${adjustedColor})`;
+                    };
+
+                    if (eventImage.complete) {
+                        eventImage.onload();
+                    }
+                }
+            });
+        </script>
+    </head>
+
+    <div class="container">
+        <div class="header">
+            <img src="{{ (imageUrl) }}" alt="Image de l'événement" style="max-width: 100%; height: auto; border-radius: 8px; border: 2px solid #ddd;">
+        </div>
+
+        <h1>Informations du stand</h1>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" id="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <form method="post" action="{{ path('stand_new') }}">
+            <div class="mb-3">
+                <label for="evenementnom" class="form-label">Événement concerné</label>
+                <input type="text" value="{{ evenement.nom }}" id="evenementnom" name="evenementnom" class="form-control" disabled>
+                <input type="text" value="{{ evenement.id }}" id="stand[evenement]" name="stand[evenement]" class="form-control" hidden>
+            </div>
+
+            <div class="mb-3">
+                <label for="nom" class="form-label">Nom de l'exposant</label>
+                <input type="text" id="nom" name="stand[nom]" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="numero" class="form-label">Numéro de chalet</label>
+                <input type="text" id="numero" name="stand[numero]" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="hall" class="form-label">Chalet</label>
+                <select id="hall" name="stand[hall]" class="form-select" required>
+                    <option value="">Choisir un chalet</option>
+                    {% if evenement %}
+                        {% for hall in evenement.leshalls %}
+                            <option value="{{ hall.id }}">{{ hall.nom }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="commentaire" class="form-label">Commentaire</label>
+                <textarea id="commentaire" name="stand[commentaire]" rows="3" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-check">
+                    <input type="checkbox" id="qrCodeScanne" name="stand[qrCodeScanne]" class="form-check-input">
+                    <label for="qrCodeScanne" class="form-check-label">QR Code scanné ?</label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="restaurateurSensibilise" name="stand[restaurateurSensibilise]" class="form-check-input">
+                    <label for="restaurateurSensibilise" class="form-check-label">Restaurateur sensibilisé ?</label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="producteurBiodechet" name="stand[producteurBiodechet]" class="form-check-input">
+                    <label for="producteurBiodechet" class="form-check-label">Producteur de biodéchets ?</label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="producteurGraisse" name="stand[producteurGraisse]" class="form-check-input">
+                    <label for="producteurGraisse" class="form-check-label">Producteur de graisses ?</label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="producteurHuile" name="stand[producteurHuile]" class="form-check-input">
+                    <label for="producteurHuile" class="form-check-label">Producteur d'huiles ?</label>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+    {% if app.user %}
+        <a href="{{ path('app_accueil') }}" class="floating-home-button" title="Retour à l'accueil">
+            Accueil
+        </a>
+    {% endif %}
+{% endblock %}

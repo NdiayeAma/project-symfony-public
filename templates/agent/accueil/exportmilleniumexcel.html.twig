@@ -1,0 +1,334 @@
+{% block body %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .content {
+            flex: 1;
+        }
+        .header {
+            width: 100%;
+            padding: 10px;
+            background-color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+        .logo-container img {
+            height: 75px;
+            width: auto;
+            margin: 0 10px;
+        }
+        .logo-left {
+            position: relative;
+            top: 10px;
+        }
+        .logo-center {
+            position: relative;
+            top: -20px;
+        }
+        .logo-right {
+            position: relative;
+            top: 10px;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .fieldsetcustom {
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f8f8f8;
+            color: #333;
+        }
+        td {
+            background-color: #fff;
+        }
+        .contact-info {
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background-color: white;
+            padding: 10px 0;
+        }
+        .date-span {
+            display: block;
+            margin: 20px 0 10px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+
+    <div class="content">
+        <div class="header">
+            <div class="logo-container">
+                <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left">
+            </div>
+            <h1>EVACUATION DECHETS AU DETAIL</h1>
+        </div>
+
+        <fieldset class="fieldsetcustom">
+            <table>
+                <thead>
+                <tr>
+                    <th>Auteur</th>
+                    <th>Site</th>
+                    <th>Salon</th>
+                    <th>Hall</th>
+                    <th>Matières</th>
+                    <th>Type de Contenant</th>
+                    <th>Nombre</th>
+                    <th>Poids (kg)</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for formulaire in formulaires %}
+                    {% if formulaire.bouteillePlastiqueNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Bouteille Plastique</td>
+                            <td>{{ formulaire.bouteillePlastiqueTypeContenant }}</td>
+                            <td>{{ formulaire.bouteillePlastiqueNombre }}</td>
+                            <td>{{ formulaire.bouteillePlastiquePoids ? formulaire.bouteillePlastiquePoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.canettesNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Canettes</td>
+                            <td>{{ formulaire.canettesTypeContenant }}</td>
+                            <td>{{ formulaire.canettesNombre }}</td>
+                            <td>{{ formulaire.canettesPoids ? formulaire.canettesPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.verreNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Verre</td>
+                            <td>{{ formulaire.verreTypeContenant }}</td>
+                            <td>{{ formulaire.verreNombre }}</td>
+                            <td>{{ formulaire.verrePoids ? formulaire.verrePoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.papierCataloguesNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Papier / Catalogues</td>
+                            <td>{{ formulaire.papierCataloguesTypeContenant }}</td>
+                            <td>{{ formulaire.papierCataloguesNombre }}</td>
+                            <td>{{ formulaire.papierCataloguesPoids ? formulaire.papierCataloguesPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.plastiqueSoupleNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Plastique Souple</td>
+                            <td>{{ formulaire.plastiqueSoupleTypeContenant }}</td>
+                            <td>{{ formulaire.plastiqueSoupleNombre }}</td>
+                            <td>{{ formulaire.plastiqueSouplePoids ? formulaire.plastiqueSouplePoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.cartonNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Carton</td>
+                            <td>{{ formulaire.cartonTypeContenant }}</td>
+                            <td>{{ formulaire.cartonNombre }}</td>
+                            <td>{{ formulaire.cartonPoids ? formulaire.cartonPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.boisNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Bois</td>
+                            <td>{{ formulaire.boisTypeContenant }}</td>
+                            <td>{{ formulaire.boisNombre }}</td>
+                            <td>{{ formulaire.boisPoids }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.cotonGratteNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Coton</td>
+                            <td>{{ formulaire.cotonGratteTypeContenant }}</td>
+                            <td>{{ formulaire.cotonGratteNombre }}</td>
+                            <td>{{ formulaire.cotonGrattePoids ? formulaire.cotonGrattePoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.metalNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Métal</td>
+                            <td>{{ formulaire.metalTypeContenant }}</td>
+                            <td>{{ formulaire.metalNombre }}</td>
+                            <td>{{ formulaire.metalPoids ? formulaire.metalPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.gravatsNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Gravats</td>
+                            <td>{{ formulaire.gravatsTypeContenant }}</td>
+                            <td>{{ formulaire.gravatsNombre }}</td>
+                            <td>{{ formulaire.gravatsPoids ? formulaire.gravatsPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.biodechetsNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Biodechets</td>
+                            <td>{{ formulaire.biodechetsTypeContenant }}</td>
+                            <td>{{ formulaire.biodechetsNombre }}</td>
+                            <td>{{ formulaire.biodechetsPoids ? formulaire.biodechetsPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.moquetteNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Moquette</td>
+                            <td>{{ formulaire.moquetteTypeContenant }}</td>
+                            <td>{{ formulaire.moquetteNombre }}</td>
+                            <td>{{ formulaire.moquettePoids ? formulaire.moquettePoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.troisFNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>3F</td>
+                            <td>{{ formulaire.troisFTypeContenant }}</td>
+                            <td>{{ formulaire.troisFNombre }}</td>
+                            <td>{{ formulaire.troisFPoids ? formulaire.troisFPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.drNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>Déchets résiduels</td>
+                            <td>{{ formulaire.drTypeContenant }}</td>
+                            <td>{{ formulaire.drNombre }}</td>
+                            <td>{{ formulaire.drPoids ? formulaire.drPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if formulaire.autresNombre != 0 %}
+                        <tr>
+                            <td>{{ formulaire.getAuteur.nom }}</td>
+                            <td>{{ formulaire.site }}</td>
+                            <td>{{ formulaire.salon }}</td>
+                            <td>{{ formulaire.hall }}</td>
+                            <td>{{ formulaire.autres }}</td>
+                            <td>{{ formulaire.autresTypeContenant }}</td>
+                            <td>{{ formulaire.autresNombre }}</td>
+                            <td>{{ formulaire.autresPoids ? formulaire.autresPoids|number_format(2, ',', '.') : '' }}</td>
+                            <td>{{ formulaire.date|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </fieldset>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // Export en Excel
+            let table = document.getElementsByTagName("table");
+            TableToExcel.convert(table[0], {
+                name: `Export-Excel.xlsx`,
+                sheet: {
+                    name: 'Usermanagement'
+                }
+            });
+        });
+    </script>
+{% endblock %}

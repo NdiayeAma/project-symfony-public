@@ -1,0 +1,225 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+
+{% block body %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire d'inscription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/css/mdb.min.css">
+    <style>
+        .dropdown-menu {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+ <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const emailInput = document.getElementById("contactEmail");
+            const errorMessage = document.getElementById("emailError");
+
+            emailInput.addEventListener("blur", function() {
+                const emailValue = emailInput.value;
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+                // Validation email
+                if (!emailPattern.test(emailValue)) {
+                    console.log("Email invalide"); // Pour déboguer
+                    errorMessage.textContent = "Le format de l'email n'est pas valide.";
+                    errorMessage.style.display = "block"; // Affiche l'erreur
+                    emailInput.focus();
+                } else {
+                    errorMessage.style.display = "none"; // Cache l'erreur si l'email est correct
+                }
+            });
+        });
+    </script>
+
+
+     <script>
+            // Attendez que le DOM soit entièrement chargé
+            document.addEventListener("DOMContentLoaded", function() {
+                // Sélectionner le message flash par son ID
+                var flashMessage = document.getElementById("flash-message");
+
+                // Si le message existe
+                if (flashMessage) {
+                    // Après 3 secondes (3000 ms), on le fait disparaître avec une animation de fondu
+                    setTimeout(function() {
+                        flashMessage.style.transition = "opacity 1s ease-out"; // Animation de fondu
+                        flashMessage.style.opacity = "0";
+                        // Après 1 seconde, on le cache définitivement
+                        setTimeout(function() {
+                            flashMessage.style.display = "none";
+                        }, 1000);
+                    }, 3000); // Le message disparait après 3 secondes
+                }
+            });
+        </script>
+   <script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("form");
+
+    form.addEventListener("submit", function(event) {
+        const checkboxes = document.querySelectorAll('input[name="resources[]"]');
+        const oneChecked = Array.from(checkboxes).some(cb => cb.checked);
+
+        if (!oneChecked) {
+            alert("Veuillez sélectionner au moins un gisement.");
+            event.preventDefault();
+        }
+    });
+});
+</script>
+
+</head>
+
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-body">
+                
+                    
+                
+                <h3 class="card-title text-center">Inscription</h3>
+                <form action="/inscription_filiere"  method="post" id="form">
+                     {% for message in app.flashes('success') %}
+                    <div class="alert alert-success" id="flash-message">
+                        {{ message }}
+                    </div>
+                   {% endfor %}
+                    <div class="mb-3">
+                        <label for="structureName" class="form-label"><span style="color: red;">*</span>Nom structure</label>
+                        <input type="text" class="form-control" id="structureName" name="structureName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="structureType" class="form-label"><span style="color: red;">*</span>Type de structure</label>
+                        <input type="text" class="form-control" id="structureType" name="structureType" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="projectTypes" class="form-label"><span style="color: red;">*</span>Types de projet</label>
+                        <input type="text" class="form-control" id="projectTypes" name="projectTypes" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="vehiculeVolume" class="form-label"><span style="color: red;">*</span>Véhiculé (m3)</label>
+                        <input type="number" class="form-control" id="vehiculeVolume" name="vehiculeVolume" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="manutention" class="form-label"><span style="color: red;">*</span>Possibilité de manutention</label>
+                        <select class="form-control" id="manutention" name="manutention" required>
+                            <option value="Oui">Oui</option>
+                            <option value="Non">Non</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label"><span style="color: red;">*</span>Adresse</label>
+                        <input type="text" class="form-control" id="address" name="address" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contactName" class="form-label"><span style="color: red;">*</span>Nom référent</label>
+                        <input type="text" class="form-control" id="contactName" name="contactName" required>
+                    </div>
+
+                      <div class="mb-3">
+                    <label for="contactEmail" class="form-label"><span style="color: red;">*</span>Mail référent</label>
+                    <input type="email" class="form-control" id="contactEmail" name="contactEmail" required>
+                    <div id="emailError" style="color: red; font-size: 0.9em; display: none;" ></div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contactPhone" class="form-label"><span style="color: red;">*</span>Téléphone référent</label>
+                        <input type="tel" class="form-control" id="contactPhone" name="contactPhone" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="website" class="form-label">Site internet</label>
+                        <input type="url" class="form-control" id="website" name="website">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="linkedin" class="form-label">LinkedIn</label>
+                        <input type="url" class="form-control" id="linkedin" name="linkedin">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="resources" class="form-label"><span style="color: red;">*</span>Vos gisements</label>
+                        <div class="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" id="resourcesDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sélectionner les gisements
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="resourcesDropdown">
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="À remplir"> À remplir</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Aucun"> Aucun</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Bois massif"> Bois massif</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Parquet bois massif"> Parquet bois massif</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Parquet bois contrecollé"> Parquet bois contrecollé</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Parquet stratifié"> Parquet stratifié</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="OSB"> OSB</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Contreplaqué"> Contreplaqué</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Mélaminé"> Mélaminé</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Aggloméré"> Aggloméré</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Médium"> Médium</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Lamellé-collé (BLC)"> Lamellé-collé (BLC)</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Latté"> Latté</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Trois plis"> Trois plis</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Tasseau bois"> Tasseau bois</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Palette en bois"> Palette en bois</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Caisse en bois"> Caisse en bois</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Rotin"> Rotin</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Métal"> Métal</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Taule"> Taule</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Acier"> Acier</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="IPN"> IPN</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Comptoir en dérivé bois"> Comptoir en dérivé bois</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Moquette"> Moquette</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Sol vinyl"> Sol vinyl</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Sol linoléum"> Sol linoléum</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Tout pour aménagement"> Tout pour aménagement</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Mobilier"> Mobilier</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Linge de maison"> Linge de maison</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Textile"> Textile</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Plantes"> Plantes</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Outils de jardin"> Outils de jardin</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Terre"> Terre</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Gravier"> Gravier</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Bâche publicitaire"> Bâche publicitaire</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Visserie"> Visserie</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Sangles et cordes"> Sangles et cordes</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Led"> Led</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Mousse diverse"> Mousse diverse</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Plexiglas"> Plexiglas</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Plastique divers"> Plastique divers</label></li>
+                                <li><label class="dropdown-item"><input type="checkbox" name="resources[]" value="Autre"> Autre</label></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="details" class="form-label">Précisions concernant les gisements</label>
+                        <textarea class="form-control" id="details" name="details" rows="4"></textarea>
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <button type="submit" class="btn btn-primary">S'inscrire</button>
+                    </div>
+                    <div class="text-center mt-3">
+    <a href="{{ path('app_login') }}" class="btn btn-outline-secondary">← Retour à la connexion</a>
+</div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/js/mdb.min.js"></script>
+{% endblock %}
+

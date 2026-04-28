@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche{% endblock %}
+
+{% block body %}
+    <h1>Rechercher</h1>
+
+    <form method="post" action="{{ path('inventaire_index') }}">
+        <div class="form-group">
+            <label for="filtre">Filtre:</label>
+            <select name="filtre" id="filtre" class="form-control">
+                <option value="Tous">Tous</option>
+                <option value="Disponible">Disponible</option>
+                <option value="Réservé">Réservé</option>
+                <option value="Pas disponible">Pas disponible</option>
+                <option value="Reconditionné">Reconditionné</option>
+                <option value="Réparé">Réparé</option>
+                <option value="Utilisé">Utilisé</option>
+                <option value="Vendu">Vendu</option>
+                <option value="Recyclé">Recyclé</option>
+                <option value="Donné">Donné</option>
+                <option value="Jeté">Jeté</option>
+                <option value="Fusionné">Fusionné</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="materiaux">Matériaux:</label>
+            <select name="materiaux" id="materiaux" class="form-control">
+                <option value="Tous">Tous</option>
+                <option value="Rotin et acier">Rotin et acier</option>
+                <option value="Mélaminé">Mélaminé</option>
+                <option value="MDF">MDF</option>
+                <option value="Bois massif">Bois massif</option>
+                <option value="Métal">Métal</option>
+                <option value="Plastique">Plastique</option>
+                <option value="Métal, textile">Métal, textile</option>
+                <option value="Métal, verre, bois">Métal, verre, bois</option>
+                <option value="Miroir, métal">Miroir, métal</option>
+                <option value="Gazon synthétique">Gazon synthétique</option>
+                <option value="Lino">Lino</option>
+                <option value="Aggloméré">Aggloméré</option>
+                <option value="Contreplaqué">Contreplaqué</option>
+                <option value="Moquette">Moquette</option>
+                <option value="Mélaminé et aggloméré">Mélaminé et aggloméré</option>
+                <option value="Aggloméré et contreplaqué">Aggloméré et contreplaqué</option>
+                <option value="Métal et verre">Métal et verre</option>
+                <option value="PVC et verre">PVC et verre</option>
+                <option value="Coton gratté">Coton gratté</option>
+                <option value="MDF et lino">MDF et lino</option>
+                <option value="Bâche">Bâche</option>
+                <option value="Pin">Pin</option>
+                <option value="Panneaux et tasseaux">Panneaux et tasseaux</option>
+            </select>
+        </div>
+
+        <div   class="form-group">
+            <label for="evenement">Evénement :</label>
+            <select name="event" id="event" class="form-control">
+                <option value="Tous">Tous</option>
+                {% for event in events %}
+                <option value="{{ event.id }}">{{ event.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+
+    <style>
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+    </style>
+
+{% endblock %}

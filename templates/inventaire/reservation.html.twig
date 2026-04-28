@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gérer Réservation</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 p-6">
+    <div class="container mx-auto">
+        <h1 class="text-2xl font-bold mb-4">Gérer Réservation</h1>
+
+        <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="w-1/5 py-3 px-4 uppercase font-semibold text-sm text-left">Filière</th>
+                    <th class="w-1/5 py-3 px-4 uppercase font-semibold text-sm text-left">Inventaire</th>
+                    <th class="w-1/5 py-3 px-4 uppercase font-semibold text-sm text-left">Quantité Réservée</th>
+                    <th class="w-1/5 py-3 px-4 uppercase font-semibold text-sm text-left">Date de début</th>
+                    <th class="w-1/5 py-3 px-4 uppercase font-semibold text-sm text-left">Date de fin</th>
+                </tr>
+            </thead>
+            <tbody class="text-gray-700">
+                {% for reservation in reservations %}
+                    <tr class="hover:bg-gray-100">
+                        <td class="py-3 px-4">{{ reservation.filiere_nom }}</td>
+                        <td class="py-3 px-4">{{ reservation.inventaire_nom }}</td>
+                        <td class="py-3 px-4">{{ reservation.quantite_reservee }}</td>
+                        <td class="py-3 px-4">{{ reservation.date_debut|date('d-m-Y') }}</td>
+                        <td class="py-3 px-4">{{ reservation.date_fin|date('d-m-Y') }}</td>
+                        <td>
+                            <form action="{{ path('app_valider_reservation', { 'filiere_id': reservation.filiere_id, 'inventaire_id': reservation.inventaire_id }) }}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-success">Valider</button>
+                            </form>
+                            <form action="{{ path('app_supprimer_reservation', { 'filiere_id': reservation.filiere_id, 'inventaire_id': reservation.inventaire_id }) }}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

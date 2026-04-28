@@ -1,0 +1,403 @@
+
+
+    <style>
+        /* Définition des styles pour les tableaux */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px; /* Espacement entre les tableaux */
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+            max-width: 150px; /* Largeur maximale des cellules */
+            word-wrap: break-word; /* Permettre le retour à la ligne des mots longs */
+            font-size: 12px; /* Taille de la police */
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        /* Appliquer une page de rupture avant chaque tableau sauf le premier */
+        table:not(:first-child) {
+            page-break-before: always;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#btnExport").click(function () {
+                let table = document.getElementsByTagName("table");
+                console.log(table);
+                debugger;
+                TableToExcel.convert(table[0], {
+                    name: `suividetaille.xlsx`,
+                    sheet: {
+                        name: 'Usermanagement'
+                    }
+                });
+            });
+        });
+    </script>
+
+<img src="/home/u375640132/domains/bereup.online/public_html/public/templates/accueil/logo1.svg" alt="Logo">
+
+
+
+                <span>Suivi flux du 2024-05-27</span>
+        <table>
+            <thead>
+            <tr>
+                <th>Evenement</th>
+                <th>Centre de tri</th>
+                <th>Client</th>
+                <th>Flux</th>
+                <th>Type de Contenant</th>
+                <th>Volume de Contenant</th>
+                <th>Poids</th>
+                <th>Nombre de contenants</th>
+                <th>Qualité du Tri</th>
+                <th>Date de Soumission</th>
+            </tr>
+            </thead>
+
+            <tbody>
+                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Bois</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>50</td>
+                        <td>2</td>
+                        <td>Bien</td>
+                        <td>Le 27-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Carton</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>9</td>
+                        <td>Bien</td>
+                        <td>Le 27-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>DR</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>45</td>
+                        <td>0</td>
+                        <td>Bien</td>
+                        <td>Le 27-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                        </tbody>
+        </table>
+
+                    <span>Suivi flux du 2024-05-28</span>
+        <table>
+            <thead>
+            <tr>
+                <th>Evenement</th>
+                <th>Centre de tri</th>
+                <th>Client</th>
+                <th>Flux</th>
+                <th>Type de Contenant</th>
+                <th>Volume de Contenant</th>
+                <th>Poids</th>
+                <th>Nombre de contenants</th>
+                <th>Qualité du Tri</th>
+                <th>Date de Soumission</th>
+            </tr>
+            </thead>
+
+            <tbody>
+                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 2.1</td>
+                        <td>Millenium</td>
+                        <td>Bois</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>12</td>
+                        <td>1</td>
+                        <td>Mauvais</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Bois</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>10</td>
+                        <td>1</td>
+                        <td>Mauvais</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 2.1</td>
+                        <td>Millenium</td>
+                        <td>Carton</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>120</td>
+                        <td>3</td>
+                        <td>Bien</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Carton</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>3</td>
+                        <td>Bien</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 2.1</td>
+                        <td>Millenium</td>
+                        <td>DR</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>87</td>
+                        <td>3</td>
+                        <td>Mauvais</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>DR</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>15</td>
+                        <td>Bien</td>
+                        <td>Le 28-05-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                        </tbody>
+        </table>
+
+                    <span>Suivi flux du 2024-06-05</span>
+        <table>
+            <thead>
+            <tr>
+                <th>Evenement</th>
+                <th>Centre de tri</th>
+                <th>Client</th>
+                <th>Flux</th>
+                <th>Type de Contenant</th>
+                <th>Volume de Contenant</th>
+                <th>Poids</th>
+                <th>Nombre de contenants</th>
+                <th>Qualité du Tri</th>
+                <th>Date de Soumission</th>
+            </tr>
+            </thead>
+
+            <tbody>
+                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Canettes</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>Bien</td>
+                        <td>Le 05-06-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Carton</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>4</td>
+                        <td>Bien</td>
+                        <td>Le 05-06-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Carton</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>20</td>
+                        <td>1</td>
+                        <td>Bien</td>
+                        <td>Le 05-06-2024 à 00:00 par Amadou  </td>
+                    </tr>
+                                        </tbody>
+        </table>
+
+                    <span>Suivi flux du 2024-06-14</span>
+        <table>
+            <thead>
+            <tr>
+                <th>Evenement</th>
+                <th>Centre de tri</th>
+                <th>Client</th>
+                <th>Flux</th>
+                <th>Type de Contenant</th>
+                <th>Volume de Contenant</th>
+                <th>Poids</th>
+                <th>Nombre de contenants</th>
+                <th>Qualité du Tri</th>
+                <th>Date de Soumission</th>
+            </tr>
+            </thead>
+
+            <tbody>
+                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 2.1</td>
+                        <td>Millenium</td>
+                        <td>DR</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>Trés bien</td>
+                        <td>Le 14-06-2024 à 03:17 par Amadou  </td>
+                    </tr>
+                                                                <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Bac</td>
+                        <td>660</td>
+                        <td>5</td>
+                        <td>10</td>
+                        <td>Bien</td>
+                        <td>Le 14-06-2024 à 08:09 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>5</td>
+                        <td>2</td>
+                        <td>Bien</td>
+                        <td>Le 14-06-2024 à 08:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>Bien</td>
+                        <td>Le 14-06-2024 à 08:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>Mauvais</td>
+                        <td>Le 14-06-2024 à 08:01 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>Mauvais</td>
+                        <td>Le 14-06-2024 à 08:15 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>12</td>
+                        <td>1</td>
+                        <td>Bien</td>
+                        <td>Le 14-06-2024 à 10:00 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>Mauvais</td>
+                        <td>Le 14-06-2024 à 10:34 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Sachet</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>Mauvais</td>
+                        <td>Le 14-06-2024 à 10:08 par Amadou  </td>
+                    </tr>
+                                    <tr>
+                        <td>JO Paris 2024</td>
+                        <td>SPA 1</td>
+                        <td>Millenium</td>
+                        <td>Verre</td>
+                        <td>Benne</td>
+                        <td>660</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>Mauvais</td>
+                        <td>Le 14-06-2024 à 11:50 par Amadou  </td>
+                    </tr>
+                                        </tbody>
+        </table>
+
+            
+
+
+
+
+
+
+

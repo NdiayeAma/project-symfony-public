@@ -1,0 +1,164 @@
+{% block body %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .content {
+            flex: 1;
+        }
+        .header {
+            width: 100%;
+            padding: 10px;
+            background-color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+        .logo-container img {
+            height: 75px;
+            width: auto;
+            margin: 0 10px;
+        }
+        .logo-left {
+            position: relative;
+            top: 10px;
+        }
+        .logo-center {
+            position: relative;
+            top: -20px;
+        }
+        .logo-right {
+            position: relative;
+            top: 10px;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .fieldsetcustom {
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f8f8f8;
+            color: #333;
+        }
+        td {
+            background-color: #fff;
+        }
+        .contact-info {
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background-color: white;
+            padding: 10px 0;
+        }
+        .date-span {
+            display: block;
+            margin: 20px 0 10px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+
+    <div class="content">
+        <div class="header">
+            <div class="logo-container">
+                <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left">
+                <img src="{{ base64Image3 }}" alt="Logo Société 3" class="logo-center">
+                <img src="{{ base64Image2 }}" alt="Logo Société 2" class="logo-right">
+            </div>
+        </div>
+
+        <fieldset class="fieldsetcustom">
+            <div style="padding-bottom: 20px">
+                {% if evenementsuivi %}
+                <strong style="color: #3565AE"> Client : </strong>{{ evenementsuivi.leclient.nom }} <br>
+                <strong style="color: #3565AE"> Événement : </strong>{{ evenementsuivi.nom }} <br>
+                {% endif %}
+                <strong style="color: #3565AE"> Période : </strong> 
+                {% if start_Date is empty and end_Date is not empty %}
+                    Du {{ minDate }} au {{ end_Date }}
+                {% elseif start_Date is empty and end_Date is empty %}
+                    Du {{ minDate }} au {{ maxDate }}
+                {% elseif start_Date is not empty and end_Date is empty %}
+                    Du {{ start_Date }} au {{ maxDate }}
+                {% elseif start_Date is not empty and end_Date is not empty %}
+                    Du {{ start_Date }} au {{ end_Date }}
+                {% endif %}
+                <br>
+                <strong style="color: #3565AE"> Cumul poids : </strong>{{ cumulpoids }} T<br>
+            </div>
+
+            {% set previousDate = null %}
+            {% for date, suivisByDate in suivisGroupes %}
+                <span class="date-span">Suivi flux du {{ date }}</span>
+                <table>
+                    <thead>
+                        <tr>
+                            {% if '0' in selectedColumns %}<th>Flux</th>{% endif %}
+                            {% if '1' in selectedColumns %}<th>Type de Contenant</th>{% endif %}
+                            {% if '2' in selectedColumns %}<th>Volume de Contenant (m3)</th>{% endif %}
+                            {% if '3' in selectedColumns %}<th>Poids (T)</th>{% endif %}
+                            {% if '4' in selectedColumns %}<th>Date de Soumission</th>{% endif %}
+                            {% if '5' in selectedColumns %}<th>Exutoire</th>{% endif %}
+                            {% if '6' in selectedColumns %}<th>N° Bordereau</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for matiere, suivis in suivisByDate %}
+                            {% for suiviData in suivis %}
+                                <tr>
+                                    {% if '0' in selectedColumns %}<td>{{ suiviData.suivi.flux }}</td>{% endif %}
+                                    {% if '1' in selectedColumns %}<td>{{ suiviData.suivi.typecontenant }}</td>{% endif %}
+                                    {% if '2' in selectedColumns %}<td>{{ suiviData.suivi.volumecontenant }}</td>{% endif %}
+                                    {% if '3' in selectedColumns %}<td>{{ suiviData.suivi.poids }}</td>{% endif %}
+                                    {% if '4' in selectedColumns %}<td>{{ suiviData.suivi.datedesoumission|date('d-m-Y') }}</td>{% endif %}
+                                    {% if '5' in selectedColumns %}<td>{{ suiviData.suivi.exutoire }}</td>{% endif %}
+                                    {% if '6' in selectedColumns %}<td>{{ suiviData.suivi.numerobordereau }}</td>{% endif %}
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% set previousDate = date %}
+            {% endfor %}
+        </fieldset>
+    </div>
+
+    <div class="contact-info">
+        <strong>RE’UP SAS</strong><br>
+        2 square vitruve BAL 14.08 75020 Paris France<br>
+        contact@bereup.com – 06 68 83 20 98<br>
+        <a href="http://www.bereup.com">www.bereup.com</a>
+    </div>
+{% endblock %}

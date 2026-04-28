@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'inventaire - REUP{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h1 class="h3 mb-0">Détails de l'inventaire: {{ inventaire.titre }}</h1>
+            <div>
+                <a href="{{ path('app_inventaire_catalogue_edit', {'id': inventaire.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                <a href="{{ path('app_inventaire_catalogue') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <th>ID</th>
+                                <td>{{ inventaire.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Événement</th>
+                                <td>{{ inventaire.evenement ? inventaire.evenement.nom : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Hall</th>
+                                <td>{{ inventaire.hall ? inventaire.hall.nom : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Localisation</th>
+                                <td>{{ inventaire.localisation }}</td>
+                            </tr>
+                            <tr>
+                                <th>Titre</th>
+                                <td>{{ inventaire.titre }}</td>
+                            </tr>
+                            <tr>
+                                <th>Quantité Début</th>
+                                <td>{{ inventaire.quantiteDebut }}</td>
+                            </tr>
+                            <tr>
+                                <th>Quantité Fin</th>
+                                <td>{{ inventaire.quantiteFin }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            Informations complémentaires
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Événement :</strong> {{ inventaire.evenement ? inventaire.evenement.nom : '-' }}</p>
+                            <p><strong>Date :</strong> {{ inventaire.evenement ? inventaire.evenement.dateDebut|date('d/m/Y') ~ ' au ' ~ inventaire.evenement.dateFin|date('d/m/Y') : '-' }}</p>
+                            <p><strong>Hall :</strong> {{ inventaire.hall ? inventaire.hall.nom : '-' }}</p>
+                            {% if inventaire.hall and inventaire.hall.site %}
+                                <p><strong>Site :</strong> {{ inventaire.hall.site.nom }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteModal">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+            
+            <!-- Modal de confirmation de suppression -->
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="deleteModalLabel">Confirmation de suppression</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            Êtes-vous sûr de vouloir supprimer cet inventaire ?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                            <form action="{{ path('app_inventaire_catalogue_delete', {'id': inventaire.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ inventaire.id) }}">
+                                <button type="submit" class="btn btn-danger">Confirmer</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

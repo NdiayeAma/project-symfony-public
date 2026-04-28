@@ -1,0 +1,55 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <div id="mailModal" class="modal active">
+        <div class="modal-content">
+            <img src="{{ asset('images/approuver.gif') }}" alt="Avion en papier" style="width:150px;" />
+            <p style="color:black;"><strong>Réservation mise à jour avec succès.</p>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            margin: 0;
+            padding: 0;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal-content img {
+            display: block;
+            margin: 0 auto 1rem auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+
+
+    <script>
+        setTimeout(() => {
+            const modal = document.getElementById('mailModal');
+            modal.style.display = 'none';
+            window.location.href = "{{ path('admin_reservation') }}";
+        }, 2500);
+    </script>
+{% endblock %}

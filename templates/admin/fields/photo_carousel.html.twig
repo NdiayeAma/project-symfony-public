@@ -1,0 +1,425 @@
+{# templates/admin/fields/photo_carousel.html.twig #}
+
+
+{% set uniqueId = "modal" ~ random() %}
+{% set hasImages = false %}
+{% for im in field.value %}
+    {% if im.id is not empty %}
+        {% set hasImages = true %}
+    {% endif %}
+{% endfor %}
+
+{% if hasImages %}
+<div id="{{uniqueId}}" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% set firstImageId = null %}
+        {% for im in field.value %}
+            {% if im.id is not empty %}
+                {% if loop.first %}
+                    {% set firstImageId = im.id %}
+                {% endif %}
+                <div class="carousel-item {% if loop.first %} active {% endif %}">
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#modalCarousel{{ firstImageId + 2 }}">
+                        <img src="{{ asset('uploads/' ~ im.nom) }}" class="d-block w-100 img-fluid" alt="Image">
+                    </a>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#{{uniqueId}}" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#{{uniqueId}}" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+{% endif %}
+
+{% if hasImages %}
+<!-- Modal avec carrousel intégré -->
+<div class="modal fade" id="modalCarousel{{ firstImageId + 2 }}" tabindex="-1" aria-labelledby="modalCarouselLabel" aria-hidden="true" data-inventaire-id="{{ field.value[0].inventaire.id ?? '' }}" data-debug-inventaire-id="{{ field.value[0].inventaire.id ?? 'VIDE' }}">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCarouselLabel">Aperçu des images</h5>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" id="fullscreenBtn{{ firstImageId + 2 }}" title="Plein écran">
+                        <i class="bi bi-arrows-fullscreen me-1"></i> Plein écran
+                    </button>
+                    <button type="button" class="btn btn-warning btn-sm" id="modifyImagesBtn{{ firstImageId + 2 }}" title="Gérer les images">
+                        <i class="bi bi-gear me-1"></i> Gérer
+                    </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <!-- Section d'affichage des images -->
+                <div id="imageViewer{{ firstImageId + 2 }}">
+                    {% if hasImages %}
+                <div id="modalCarouselInner{{ firstImageId + 2 }}" class="carousel slide" data-bs-ride="carousel" >
+                    <div class="carousel-inner">
+                        {% for im in field.value %}
+                            {% if im.id is not empty %}
+                                        <div class="carousel-item {% if loop.first %} active {% endif %}" data-image-id="{{ im.id }}" data-inventaire-id="{{ im.inventaire.id }}">
+                                            <img src="{{ asset('uploads/' ~ im.nom) }}" class="d-block w-100 img-fluid fullscreen-image" alt="Image" style="cursor: pointer;">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#modalCarouselInner{{ firstImageId + 2 }}" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#modalCarouselInner{{ firstImageId + 2 }}" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-camera" style="font-size: 3rem; color: #6c757d;"></i>
+                            <h6 class="mt-2 text-muted">Aucune image</h6>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('modifyImagesBtn{{ firstImageId + 2 }}').click()">
+                                <i class="bi bi-plus-circle me-1"></i> Ajouter des images
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+                </div>
+
+                <!-- Section d'édition des images (cachée par défaut) -->
+                <div id="imageEditor{{ firstImageId + 2 }}" style="display: none;">
+                    <div class="row">
+                        {% if hasImages %}
+                            <div class="col-md-8">
+                                <h6>Images actuelles :</h6>
+                                <div class="row" id="currentImages{{ firstImageId + 2 }}">
+                                    {% for im in field.value %}
+                                        {% if im.id is not empty %}
+                                            <div class="col-md-4 mb-3">
+                                                <div class="card">
+                                                    <img src="{{ asset('uploads/' ~ im.nom) }}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Image">
+                                                    <div class="card-body p-2">
+                                                        <button class="btn btn-danger btn-sm w-100" onclick="deleteImage({{ im.id }})">
+                                                            <i class="bi bi-trash me-1"></i> Supprimer
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Ajouter de nouvelles images :</h6>
+                                <form id="addImagesForm{{ firstImageId + 2 }}" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <input type="file" class="form-control" id="newImages{{ firstImageId + 2 }}" name="images[]" multiple accept="image/*">
+                                    </div>
+                                    <button type="button" class="btn btn-success w-100" onclick="console.log('Bouton Ajouter cliqué'); addImages('{{ firstImageId + 2 }}')">
+                                        <i class="bi bi-plus-circle me-1"></i> Ajouter
+                                    </button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <div class="col-12">
+                                <div class="text-center py-3">
+                                    <i class="bi bi-camera" style="font-size: 2.5rem; color: #6c757d;"></i>
+                                    <h6 class="mt-2">Aucune image</h6>
+                                </div>
+                                <div class="row justify-content-center">
+                                    <div class="col-md-8">
+                                        <form id="addImagesForm{{ firstImageId + 2 }}" enctype="multipart/form-data">
+                                            <div class="mb-3">
+                                                <label class="form-label">Sélectionner des images :</label>
+                                                <input type="file" class="form-control" id="newImages{{ firstImageId + 2 }}" name="images[]" multiple accept="image/*">
+                                            </div>
+                                            <button type="button" class="btn btn-success w-100" onclick="console.log('Bouton Ajouter cliqué'); addImages('{{ firstImageId + 2 }}')">
+                                                <i class="bi bi-plus-circle me-1"></i> Ajouter des images
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-3 text-end">
+                        <button type="button" class="btn btn-secondary me-2" id="cancelEdit{{ firstImageId + 2 }}">
+                            <i class="bi bi-x-circle me-1"></i> Annuler
+                        </button>
+                        <button type="button" class="btn btn-primary" id="saveChanges{{ firstImageId + 2 }}">
+                            <i class="bi bi-check-circle me-1"></i> Sauvegarder
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if hasImages %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fullscreenBtn = document.getElementById('fullscreenBtn{{ firstImageId + 2 }}');
+    const modifyImagesBtn = document.getElementById('modifyImagesBtn{{ firstImageId + 2 }}');
+    const modal = document.getElementById('modalCarousel{{ firstImageId + 2 }}');
+    const imageViewer = document.getElementById('imageViewer{{ firstImageId + 2 }}');
+    const imageEditor = document.getElementById('imageEditor{{ firstImageId + 2 }}');
+    const cancelEditBtn = document.getElementById('cancelEdit{{ firstImageId + 2 }}');
+    const saveChangesBtn = document.getElementById('saveChanges{{ firstImageId + 2 }}');
+    const images = modal ? modal.querySelectorAll('.fullscreen-image') : [];
+    
+    // Debug - vérifier que tous les éléments sont trouvés
+    console.log('Debug éléments:', {
+        fullscreenBtn: !!fullscreenBtn,
+        modifyImagesBtn: !!modifyImagesBtn,
+        modal: !!modal,
+        imageViewer: !!imageViewer,
+        imageEditor: !!imageEditor,
+        cancelEditBtn: !!cancelEditBtn,
+        saveChangesBtn: !!saveChangesBtn,
+        imagesCount: images.length
+    });
+    
+    // Fonction pour entrer en plein écran
+    function enterFullscreen(element) {
+        if (element.requestFullscreen) {
+            element.requestFullscreen();
+        } else if (element.webkitRequestFullscreen) {
+            element.webkitRequestFullscreen();
+        } else if (element.msRequestFullscreen) {
+            element.msRequestFullscreen();
+        }
+    }
+    
+    // Fonction pour sortir du plein écran
+    function exitFullscreen() {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+    }
+    
+    // Clic sur le bouton plein écran
+    if (fullscreenBtn && modal) {
+        fullscreenBtn.addEventListener('click', function() {
+            console.log('Bouton plein écran cliqué'); // Debug
+            const activeImage = modal.querySelector('.carousel-item.active .fullscreen-image');
+            if (activeImage) {
+                enterFullscreen(activeImage);
+            } else {
+                console.log('Aucune image active trouvée');
+            }
+        });
+    }
+    
+    // Clic sur l'image pour plein écran
+    if (images.length > 0) {
+        images.forEach(img => {
+            img.addEventListener('click', function() {
+                enterFullscreen(this);
+            });
+        });
+    }
+    
+    // Clic sur le bouton modifier
+    if (modifyImagesBtn && imageViewer && imageEditor) {
+        modifyImagesBtn.addEventListener('click', function() {
+            console.log('Bouton modifier cliqué'); // Debug
+            imageViewer.style.display = 'none';
+            imageEditor.style.display = 'block';
+            modifyImagesBtn.style.display = 'none';
+        });
+    }
+    
+    // Clic sur le bouton annuler
+    if (cancelEditBtn && imageViewer && imageEditor) {
+        cancelEditBtn.addEventListener('click', function() {
+            imageViewer.style.display = 'block';
+            imageEditor.style.display = 'none';
+            modifyImagesBtn.style.display = 'inline-block';
+        });
+    }
+    
+    // Clic sur le bouton sauvegarder
+    if (saveChangesBtn) {
+        saveChangesBtn.addEventListener('click', function() {
+            console.log('Bouton sauvegarder cliqué'); // Debug
+            // Recharger la page pour mettre à jour l'interface
+            location.reload();
+        });
+    }
+    
+    // Gérer la sortie du plein écran
+    document.addEventListener('fullscreenchange', function() {
+        if (!document.fullscreenElement) {
+            // Sortie du plein écran
+        }
+    });
+});
+
+
+// Fonction pour supprimer une image
+function deleteImage(imageId) {
+    console.log('Suppression de l\'image ID:', imageId);
+    
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette image ?')) {
+        fetch('{{ path("app_inventaire_photo_delete", {"id": "IMAGE_ID"}) }}'.replace('IMAGE_ID', imageId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Supprimer l'image de l'interface
+                const imageCard = document.querySelector(`[onclick="deleteImage(${imageId})"]`).closest('.col-md-4');
+                if (imageCard) {
+                    imageCard.remove();
+                }
+                
+                // Mettre à jour le carrousel si nécessaire
+                const carouselItem = document.querySelector(`[data-image-id="${imageId}"]`);
+                if (carouselItem) {
+                    carouselItem.remove();
+                }
+                
+                alert(data.message);
+                
+                // Recharger la page pour mettre à jour l'interface
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression de l\'image');
+        });
+    }
+}
+
+// Fonction pour ajouter des images
+function addImages(modalId) {
+    console.log('=== DÉBUT FONCTION ADDIMAGES ===');
+    console.log('ModalId reçu:', modalId);
+    
+    const fileInput = document.getElementById('newImages' + modalId);
+    console.log('FileInput trouvé:', !!fileInput);
+    console.log('FileInput ID:', fileInput ? fileInput.id : 'NON TROUVÉ');
+    
+    if (!fileInput) {
+        alert('Erreur: Champ de sélection de fichiers non trouvé');
+        return;
+    }
+    
+    const files = fileInput.files;
+    console.log('Nombre de fichiers sélectionnés:', files.length);
+    
+    if (files.length === 0) {
+        alert('Veuillez sélectionner au moins une image');
+        return;
+    }
+    
+    // Récupérer l'ID de l'inventaire depuis l'URL de la page actuelle
+    const currentUrl = window.location.href;
+    console.log('URL actuelle:', currentUrl);
+    
+    let inventaireId = null;
+    
+    // Essayer de récupérer depuis l'URL EasyAdmin (format: ?entityId=123)
+    const urlParams = new URLSearchParams(window.location.search);
+    inventaireId = urlParams.get('entityId');
+    console.log('EntityId depuis URL params:', inventaireId);
+    
+    // Si pas trouvé, essayer depuis l'URL directe (/admin/inventaire/123)
+    if (!inventaireId) {
+        const urlMatch = currentUrl.match(/\/admin\/inventaire\/(\d+)/);
+        if (urlMatch) {
+            inventaireId = urlMatch[1];
+            console.log('EntityId depuis URL directe:', inventaireId);
+        }
+    }
+    
+    // Si toujours pas trouvé, essayer depuis l'attribut data du modal
+    if (!inventaireId) {
+        const modal = document.querySelector('[data-inventaire-id]');
+        if (modal) {
+            inventaireId = modal.getAttribute('data-inventaire-id');
+            console.log('EntityId depuis modal:', inventaireId);
+        }
+    }
+    
+    // Debug supplémentaire
+    const debugModal = document.querySelector('[data-debug-inventaire-id]');
+    if (debugModal) {
+        console.log('Debug inventaire ID:', debugModal.getAttribute('data-debug-inventaire-id'));
+    }
+    
+    console.log('EntityId final:', inventaireId);
+    
+    if (!inventaireId || inventaireId === '') {
+        // Essayer de récupérer l'ID depuis l'image active du carrousel
+        const activeCarouselItem = document.querySelector('.carousel-item.active[data-inventaire-id]');
+        if (activeCarouselItem) {
+            inventaireId = activeCarouselItem.getAttribute('data-inventaire-id');
+            console.log('EntityId récupéré depuis l\'image active:', inventaireId);
+        }
+    }
+    
+    if (!inventaireId || inventaireId === '') {
+        alert('Impossible de déterminer l\'ID de l\'inventaire.\nVeuillez aller sur la page de détail de l\'inventaire pour ajouter des images.');
+        return;
+    }
+    
+    const formData = new FormData();
+    for (let i = 0; i < files.length; i++) {
+        console.log(`Ajout du fichier ${i}:`, files[i].name);
+        formData.append('images[]', files[i]);
+    }
+    
+    const url = '{{ path("app_inventaire_photo_add", {"id": "INVENTAIRE_ID"}) }}'.replace('INVENTAIRE_ID', inventaireId);
+    console.log('URL de la requête:', url);
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('Réponse reçue:', response.status, response.statusText);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Données reçues:', data);
+        if (data.success) {
+            // Vider le champ de sélection
+            fileInput.value = '';
+            alert(data.message);
+            
+            // Recharger la page pour mettre à jour l'interface
+            location.reload();
+        } else {
+            alert('Erreur: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors de la requête:', error);
+        alert('Erreur lors de l\'ajout des images: ' + error.message);
+    });
+    
+    console.log('=== FIN FONCTION ADDIMAGES ===');
+}
+</script>
+{% endif %}
+

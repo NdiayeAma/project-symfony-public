@@ -1,0 +1,526 @@
+<!-- Drawer Overlay pour le formulaire Cycle de Vie -->
+<div id="cycleVieDrawer" class="drawer-overlay" style="display: none;">
+    <div class="drawer-content">
+        <div class="drawer-header">
+            <div class="drawer-header-content">
+                <h2 class="drawer-title">
+                    <span id="cycle-vie-drawer-title">Fiche Cycle de Vie du Stand</span>
+                </h2>
+                <select id="cycle-vie-language-select" class="language-selector">
+                    <option value="fr" selected>🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="pt">🇵🇹 Português</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pl">🇵🇱 Polski</option>
+                    <option value="ro">🇷🇴 Română</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                </select>
+            </div>
+            <button type="button" class="drawer-close" onclick="closeCycleVieDrawer()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="drawer-body">
+            <form id="cycleVieForm" method="post" action="{{ path('app_save_fiche_cycle_vie') }}">
+                <input type="hidden" name="standId" id="cycleVieStandId">
+                <input type="hidden" name="donationId" id="cycleVieDonationId">
+                <input type="hidden" name="companyName" id="cycleVieCompanyName">
+                <input type="hidden" name="standNumber" id="cycleVieStandNumber">
+                <input type="hidden" name="evenementId" id="cycleVieEvenementId">
+                <input type="hidden" name="hallId" id="cycleVieHallId">
+                
+                <!-- Informations du stand (lecture seule) -->
+                
+                <div class="mb-3">
+                    <label for="contactBuilderEntreprise" class="form-label" id="cycle-vie-contact-label">
+                        Contact standiste ou décorateur sur site (nom de l'entreprise) *
+                    </label>
+                    <input type="text" id="contactBuilderEntreprise" name="contactBuilderEntreprise" class="form-control" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="anneePremiereUtilisation" class="form-label" id="cycle-vie-annee-label">
+                        Savez-vous de quand date ce stand ? (année de première utilisation)
+                    </label>
+                    <input type="number" id="anneePremiereUtilisation" name="anneePremiereUtilisation" 
+                           class="form-control" min="1900" max="{{ 'now'|date('Y') }}" 
+                           placeholder="Ex: 2020">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="nombreMontages" class="form-label" id="cycle-vie-montages-label">
+                        Savez-vous combien de fois il a été monté ?
+                    </label>
+                    <input type="number" id="nombreMontages" name="nombreMontages" 
+                           class="form-control" min="0" placeholder="Ex: 5">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="utilisationsPrevueRestantes" class="form-label" id="cycle-vie-restantes-label">
+                        Savez-vous pour combien d'utilisation il est encore prévu ?
+                    </label>
+                    <input type="number" id="utilisationsPrevueRestantes" name="utilisationsPrevueRestantes" 
+                           class="form-control" min="0" placeholder="Ex: 3">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="finDeViePrevue" class="form-label" id="cycle-vie-fin-vie-label">
+                        Connaissez-vous la fin de vie prévue pour ce stand ? 
+                        <small class="text-muted">(recyclage de tout ou partie, don, réutilisation de certains matériaux, etc.)</small>
+                    </label>
+                    <textarea id="finDeViePrevue" name="finDeViePrevue" class="form-control" rows="3" 
+                              placeholder="Décrivez la fin de vie prévue..."></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="utilisationsMoyennesStandsFabriques" class="form-label" id="cycle-vie-moyenne-label">
+                        En moyenne, les stands qu'il fabrique, sont prévus pour combien d'utilisations ?
+                        <small class="text-muted">(Bonus, si le déco n'est pas récalcitrant ;-))</small>
+                    </label>
+                    <input type="number" id="utilisationsMoyennesStandsFabriques" name="utilisationsMoyennesStandsFabriques" 
+                           class="form-control" min="0" placeholder="Ex: 10">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="exigencesExposantsFinDeVie" class="form-label" id="cycle-vie-exigences-label">
+                        Les exposants ont-ils des exigences ou demandes spécifiques concernant la fin de vie de leur stand ?
+                    </label>
+                    <textarea id="exigencesExposantsFinDeVie" name="exigencesExposantsFinDeVie" class="form-control" rows="3" 
+                              placeholder="Décrivez les exigences des exposants..."></textarea>
+                </div>
+                
+                <div class="step-navigation">
+                    <button type="button" class="btn btn-secondary" onclick="closeCycleVieDrawer()" id="cycle-vie-cancel-button">Annuler</button>
+                    <button type="submit" class="btn btn-success" id="cycle-vie-submit-button">✅ Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles pour le drawer cycle de vie - réutilise les styles du drawer principal */
+#cycleVieDrawer.drawer-overlay {
+    z-index: 10000; /* Au-dessus du drawer principal */
+}
+
+#cycleVieDrawer .drawer-header {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+#cycleVieDrawer .drawer-header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+#cycleVieDrawer .language-selector {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#cycleVieDrawer .language-selector:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+#cycleVieDrawer .form-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+    display: block;
+}
+
+#cycleVieDrawer .form-control {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+#cycleVieDrawer .form-control:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+#cycleVieDrawer .step-navigation {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+#cycleVieDrawer .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#cycleVieDrawer .btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+#cycleVieDrawer .btn-secondary:hover {
+    background: #5a6268;
+}
+
+#cycleVieDrawer .btn-success {
+    background: #28a745;
+    color: white;
+}
+
+#cycleVieDrawer .btn-success:hover {
+    background: #218838;
+}
+</style>
+
+<script>
+// Système de traduction pour le drawer cycle de vie
+const cycleVieTranslations = {
+    fr: {
+        "cycle-vie-drawer-title": "Fiche Cycle de Vie du Stand",
+        "cycle-vie-exposant-label": "Exposant:",
+        "cycle-vie-hall-label": "Hall:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Contact standiste ou décorateur sur site (nom de l'entreprise) *",
+        "cycle-vie-annee-label": "Savez-vous de quand date ce stand ? (année de première utilisation)",
+        "cycle-vie-montages-label": "Savez-vous combien de fois il a été monté ?",
+        "cycle-vie-restantes-label": "Savez-vous pour combien d'utilisation il est encore prévu ?",
+        "cycle-vie-fin-vie-label": "Connaissez-vous la fin de vie prévue pour ce stand ?",
+        "cycle-vie-moyenne-label": "En moyenne, les stands qu'il fabrique, sont prévus pour combien d'utilisations ?",
+        "cycle-vie-exigences-label": "Les exposants ont-ils des exigences ou demandes spécifiques concernant la fin de vie de leur stand ?",
+        "cycle-vie-cancel-button": "Annuler",
+        "cycle-vie-submit-button": "✅ Enregistrer"
+    },
+    en: {
+        "cycle-vie-drawer-title": "Stand Life Cycle Form",
+        "cycle-vie-exposant-label": "Exhibitor:",
+        "cycle-vie-hall-label": "Hall:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Booth builder or decorator contact on site (company name) *",
+        "cycle-vie-annee-label": "Do you know when this stand dates from? (year of first use)",
+        "cycle-vie-montages-label": "Do you know how many times it has been set up?",
+        "cycle-vie-restantes-label": "Do you know how many uses are still planned?",
+        "cycle-vie-fin-vie-label": "Do you know the planned end of life for this stand?",
+        "cycle-vie-moyenne-label": "On average, how many uses are the stands he manufactures planned for?",
+        "cycle-vie-exigences-label": "Do exhibitors have specific requirements or requests regarding the end of life of their stand?",
+        "cycle-vie-cancel-button": "Cancel",
+        "cycle-vie-submit-button": "✅ Save"
+    },
+    es: {
+        "cycle-vie-drawer-title": "Ficha de Ciclo de Vida del Stand",
+        "cycle-vie-exposant-label": "Expositor:",
+        "cycle-vie-hall-label": "Pabellón:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Contacto constructor de stand o decorador en el sitio (nombre de la empresa) *",
+        "cycle-vie-annee-label": "¿Sabe de cuándo data este stand? (año de primer uso)",
+        "cycle-vie-montages-label": "¿Sabe cuántas veces ha sido montado?",
+        "cycle-vie-restantes-label": "¿Sabe para cuántos usos está aún previsto?",
+        "cycle-vie-fin-vie-label": "¿Conoce la vida útil prevista para este stand?",
+        "cycle-vie-moyenne-label": "En promedio, ¿para cuántos usos están previstos los stands que fabrica?",
+        "cycle-vie-exigences-label": "¿Tienen los expositores requisitos o solicitudes específicas sobre el fin de vida de su stand?",
+        "cycle-vie-cancel-button": "Cancelar",
+        "cycle-vie-submit-button": "✅ Guardar"
+    },
+    pt: {
+        "cycle-vie-drawer-title": "Ficha de Ciclo de Vida do Stand",
+        "cycle-vie-exposant-label": "Expositor:",
+        "cycle-vie-hall-label": "Pavilhão:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Contato construtor de stand ou decorador no local (nome da empresa) *",
+        "cycle-vie-annee-label": "Sabe de quando data este stand? (ano de primeiro uso)",
+        "cycle-vie-montages-label": "Sabe quantas vezes foi montado?",
+        "cycle-vie-restantes-label": "Sabe para quantos usos ainda está previsto?",
+        "cycle-vie-fin-vie-label": "Conhece o fim de vida previsto para este stand?",
+        "cycle-vie-moyenne-label": "Em média, para quantos usos estão previstos os stands que ele fabrica?",
+        "cycle-vie-exigences-label": "Os expositores têm requisitos ou solicitações específicas sobre o fim de vida de seu stand?",
+        "cycle-vie-cancel-button": "Cancelar",
+        "cycle-vie-submit-button": "✅ Salvar"
+    },
+    ar: {
+        "cycle-vie-drawer-title": "نموذج دورة حياة الكشك",
+        "cycle-vie-exposant-label": "العارض:",
+        "cycle-vie-hall-label": "القاعة:",
+        "cycle-vie-stand-label": "الكشك:",
+        "cycle-vie-contact-label": "اتصال بناة الكشك أو الديكور في الموقع (اسم الشركة) *",
+        "cycle-vie-annee-label": "هل تعرف متى يعود تاريخ هذا الكشك؟ (سنة الاستخدام الأول)",
+        "cycle-vie-montages-label": "هل تعرف كم مرة تم تجميعه؟",
+        "cycle-vie-restantes-label": "هل تعرف لكم استخدام لا يزال مخططًا له؟",
+        "cycle-vie-fin-vie-label": "هل تعرف نهاية العمر المتوقعة لهذا الكشك؟",
+        "cycle-vie-moyenne-label": "في المتوسط، لكم استخدام مخططة الأكشاك التي يصنعها؟",
+        "cycle-vie-exigences-label": "هل لدى العارضين متطلبات أو طلبات محددة بشأن نهاية عمر كشكهم؟",
+        "cycle-vie-cancel-button": "إلغاء",
+        "cycle-vie-submit-button": "✅ حفظ"
+    },
+    zh: {
+        "cycle-vie-drawer-title": "展位生命周期表",
+        "cycle-vie-exposant-label": "参展商:",
+        "cycle-vie-hall-label": "展厅:",
+        "cycle-vie-stand-label": "展位:",
+        "cycle-vie-contact-label": "现场展位搭建者或装饰者联系方式（公司名称）*",
+        "cycle-vie-annee-label": "您知道这个展位是什么时候的吗？（首次使用年份）",
+        "cycle-vie-montages-label": "您知道它被搭建了多少次吗？",
+        "cycle-vie-restantes-label": "您知道还计划使用多少次吗？",
+        "cycle-vie-fin-vie-label": "您知道这个展位的预期使用寿命吗？",
+        "cycle-vie-moyenne-label": "平均而言，他制造的展位计划使用多少次？",
+        "cycle-vie-exigences-label": "参展商对其展位的使用寿命有特定要求或请求吗？",
+        "cycle-vie-cancel-button": "取消",
+        "cycle-vie-submit-button": "✅ 保存"
+    },
+    de: {
+        "cycle-vie-drawer-title": "Stand-Lebenszyklus-Formular",
+        "cycle-vie-exposant-label": "Aussteller:",
+        "cycle-vie-hall-label": "Halle:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Kontakt Standbauer oder Dekorateur vor Ort (Firmenname) *",
+        "cycle-vie-annee-label": "Wissen Sie, wann dieser Stand stammt? (Jahr der ersten Nutzung)",
+        "cycle-vie-montages-label": "Wissen Sie, wie oft er aufgebaut wurde?",
+        "cycle-vie-restantes-label": "Wissen Sie, für wie viele Nutzungen er noch geplant ist?",
+        "cycle-vie-fin-vie-label": "Kennen Sie die geplante Lebensdauer für diesen Stand?",
+        "cycle-vie-moyenne-label": "Im Durchschnitt, für wie viele Nutzungen sind die von ihm hergestellten Stände geplant?",
+        "cycle-vie-exigences-label": "Haben Aussteller spezifische Anforderungen oder Wünsche bezüglich der Lebensdauer ihres Standes?",
+        "cycle-vie-cancel-button": "Abbrechen",
+        "cycle-vie-submit-button": "✅ Speichern"
+    },
+    it: {
+        "cycle-vie-drawer-title": "Scheda Ciclo di Vita dello Stand",
+        "cycle-vie-exposant-label": "Espositore:",
+        "cycle-vie-hall-label": "Padiglione:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Contatto costruttore stand o decoratore in loco (nome azienda) *",
+        "cycle-vie-annee-label": "Sapete da quando risale questo stand? (anno di primo utilizzo)",
+        "cycle-vie-montages-label": "Sapete quante volte è stato montato?",
+        "cycle-vie-restantes-label": "Sapete per quanti utilizzi è ancora previsto?",
+        "cycle-vie-fin-vie-label": "Conoscete la fine vita prevista per questo stand?",
+        "cycle-vie-moyenne-label": "In media, per quanti utilizzi sono previsti gli stand che fabbrica?",
+        "cycle-vie-exigences-label": "Gli espositori hanno requisiti o richieste specifiche riguardo alla fine vita del loro stand?",
+        "cycle-vie-cancel-button": "Annulla",
+        "cycle-vie-submit-button": "✅ Salva"
+    },
+    pl: {
+        "cycle-vie-drawer-title": "Formularz Cyklu Życia Stoiska",
+        "cycle-vie-exposant-label": "Wystawca:",
+        "cycle-vie-hall-label": "Hala:",
+        "cycle-vie-stand-label": "Stoisko:",
+        "cycle-vie-contact-label": "Kontakt budowniczego stoiska lub dekoratora na miejscu (nazwa firmy) *",
+        "cycle-vie-annee-label": "Czy wiesz, z kiedy pochodzi to stoisko? (rok pierwszego użycia)",
+        "cycle-vie-montages-label": "Czy wiesz, ile razy zostało zmontowane?",
+        "cycle-vie-restantes-label": "Czy wiesz, na ile użyć jest jeszcze zaplanowane?",
+        "cycle-vie-fin-vie-label": "Czy znasz przewidywaną żywotność tego stoiska?",
+        "cycle-vie-moyenne-label": "Średnio, na ile użyć są zaplanowane stoiska, które produkuje?",
+        "cycle-vie-exigences-label": "Czy wystawcy mają specyficzne wymagania lub prośby dotyczące żywotności ich stoiska?",
+        "cycle-vie-cancel-button": "Anuluj",
+        "cycle-vie-submit-button": "✅ Zapisz"
+    },
+    ro: {
+        "cycle-vie-drawer-title": "Fișă Ciclu de Viață Stand",
+        "cycle-vie-exposant-label": "Expozant:",
+        "cycle-vie-hall-label": "Sala:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Contact constructor stand sau decorator la fața locului (numele companiei) *",
+        "cycle-vie-annee-label": "Știți de când datează acest stand? (anul primei utilizări)",
+        "cycle-vie-montages-label": "Știți de câte ori a fost montat?",
+        "cycle-vie-restantes-label": "Știți pentru câte utilizări este încă planificat?",
+        "cycle-vie-fin-vie-label": "Cunoașteți sfârșitul de viață planificat pentru acest stand?",
+        "cycle-vie-moyenne-label": "În medie, pentru câte utilizări sunt planificate standurile pe care le fabrică?",
+        "cycle-vie-exigences-label": "Expozanții au cerințe sau solicitări specifice privind sfârșitul de viață al standului lor?",
+        "cycle-vie-cancel-button": "Anulați",
+        "cycle-vie-submit-button": "✅ Salvați"
+    },
+    tr: {
+        "cycle-vie-drawer-title": "Stand Yaşam Döngüsü Formu",
+        "cycle-vie-exposant-label": "Katılımcı:",
+        "cycle-vie-hall-label": "Salon:",
+        "cycle-vie-stand-label": "Stand:",
+        "cycle-vie-contact-label": "Yerinde stand kurucusu veya dekoratör iletişimi (şirket adı) *",
+        "cycle-vie-annee-label": "Bu standın ne zaman olduğunu biliyor musunuz? (ilk kullanım yılı)",
+        "cycle-vie-montages-label": "Kaç kez kurulduğunu biliyor musunuz?",
+        "cycle-vie-restantes-label": "Daha kaç kullanım için planlandığını biliyor musunuz?",
+        "cycle-vie-fin-vie-label": "Bu stand için planlanan kullanım ömrünü biliyor musunuz?",
+        "cycle-vie-moyenne-label": "Ortalama olarak, ürettiği standlar kaç kullanım için planlanmıştır?",
+        "cycle-vie-exigences-label": "Katılımcıların standlarının kullanım ömrü konusunda özel gereksinimleri veya talepleri var mı?",
+        "cycle-vie-cancel-button": "İptal",
+        "cycle-vie-submit-button": "✅ Kaydet"
+    }
+};
+
+function changeCycleVieLanguage(lang) {
+    const trans = cycleVieTranslations[lang];
+    if (!trans) return;
+    
+    Object.keys(trans).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.textContent = trans[key];
+        }
+    });
+}
+
+function openCycleVieDrawer(exposantData = null) {
+    const drawer = document.getElementById('cycleVieDrawer');
+    drawer.classList.add('active');
+    drawer.style.display = 'block';
+    
+    if (exposantData) {
+        // Pré-remplir les champs cachés avec les données de l'exposant
+        if (exposantData.id) {
+            document.getElementById('cycleVieDonationId').value = exposantData.id;
+        }
+        if (exposantData.nom) {
+            document.getElementById('cycleVieCompanyName').value = exposantData.nom;
+        }
+        if (exposantData.stand) {
+            document.getElementById('cycleVieStandNumber').value = exposantData.stand;
+        }
+        if (exposantData.hallId) {
+            document.getElementById('cycleVieHallId').value = exposantData.hallId;
+        }
+        // Récupérer l'evenementId depuis la variable globale si disponible
+        if (typeof evenementId !== 'undefined') {
+            document.getElementById('cycleVieEvenementId').value = evenementId;
+        }
+        
+        // Récupérer le standId depuis les données
+        if (exposantData.standId) {
+            document.getElementById('cycleVieStandId').value = exposantData.standId;
+            loadExistingFiche(exposantData.standId);
+        } else if (exposantData.id) {
+            // Si on a l'ID de la donation, on peut faire une requête pour récupérer le standId
+            fetch(`/get-stand-id-from-donation/${exposantData.id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.standId) {
+                        document.getElementById('cycleVieStandId').value = data.standId;
+                        loadExistingFiche(data.standId);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la récupération du standId:', error);
+                });
+        }
+    } else {
+        resetCycleVieForm();
+    }
+}
+
+function loadExistingFiche(standId) {
+    fetch(`/get-fiche-cycle-vie/${standId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const fiche = data.data;
+                document.getElementById('contactBuilderEntreprise').value = fiche.contactBuilderEntreprise || '';
+                document.getElementById('anneePremiereUtilisation').value = fiche.anneePremiereUtilisation || '';
+                document.getElementById('nombreMontages').value = fiche.nombreMontages || '';
+                document.getElementById('utilisationsPrevueRestantes').value = fiche.utilisationsPrevueRestantes || '';
+                document.getElementById('finDeViePrevue').value = fiche.finDeViePrevue || '';
+                document.getElementById('utilisationsMoyennesStandsFabriques').value = fiche.utilisationsMoyennesStandsFabriques || '';
+                document.getElementById('exigencesExposantsFinDeVie').value = fiche.exigencesExposantsFinDeVie || '';
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement de la fiche:', error);
+        });
+}
+
+function closeCycleVieDrawer() {
+    const drawer = document.getElementById('cycleVieDrawer');
+    drawer.classList.remove('active');
+    setTimeout(() => {
+        drawer.style.display = 'none';
+        resetCycleVieForm();
+    }, 300);
+}
+
+function resetCycleVieForm() {
+    document.getElementById('cycleVieForm').reset();
+    document.getElementById('cycleVieStandId').value = '';
+    document.getElementById('cycleVieDonationId').value = '';
+    document.getElementById('cycleVieCompanyName').value = '';
+    document.getElementById('cycleVieStandNumber').value = '';
+    document.getElementById('cycleVieEvenementId').value = '';
+    document.getElementById('cycleVieHallId').value = '';
+}
+
+// Initialiser le sélecteur de langue et le formulaire
+document.addEventListener('DOMContentLoaded', function() {
+    const languageSelect = document.getElementById('cycle-vie-language-select');
+    if (languageSelect) {
+        languageSelect.addEventListener('change', function(event) {
+            changeCycleVieLanguage(event.target.value);
+        });
+    }
+    
+    // Gestion de la soumission du formulaire
+    const form = document.getElementById('cycleVieForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            
+            // Vérifier que les données sont bien présentes
+            const formDataObj = Object.fromEntries(formData);
+            console.log('Données envoyées:', formDataObj);
+            
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Fiche cycle de vie enregistrée avec succès !');
+                    closeCycleVieDrawer();
+                    // Optionnel: recharger la page ou mettre à jour l'interface
+                    location.reload();
+                } else {
+                    console.error('Erreur serveur:', data);
+                    alert('Erreur: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('Une erreur est survenue lors de l\'enregistrement');
+            });
+        });
+    }
+    
+    // Fermer drawer en cliquant sur l'overlay
+    const drawer = document.getElementById('cycleVieDrawer');
+    if (drawer) {
+        drawer.addEventListener('click', function(e) {
+            if (e.target === drawer) {
+                closeCycleVieDrawer();
+            }
+        });
+    }
+});
+
+// S'assurer que les fonctions sont accessibles globalement
+window.openCycleVieDrawer = openCycleVieDrawer;
+window.closeCycleVieDrawer = closeCycleVieDrawer;
+</script>
+

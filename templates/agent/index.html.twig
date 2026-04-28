@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Agents{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="fas fa-users"></i> Gestion des Agents
+            </h1>
+            <small class="text-muted">{{ agents|length }} agent(s) disponible(s)</small>
+        </div>
+        <a href="{{ path('app_ajouter_agent') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvel Agent
+        </a>
+    </div>
+
+    <!-- Messages d'erreur -->
+    {% if erreur != '' %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> {{ erreur }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    {% endif %}
+
+    <!-- Liste des agents -->
+    {% if agents|length > 0 %}
+        <div class="row">
+            {% for agent in agents %}
+                <div class="col-lg-6 col-md-12 mb-4">
+                    <div class="card border-left-primary shadow-sm h-100">
+                        <div class="card-body">
+                            <!-- Nom et prénom avec badge admin -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-0">
+                                        {{ agent.nom|upper }} {{ agent.prenom|capitalize }}
+                                    </h5>
+                                </div>
+                                {% for role in agent.roles %}
+                                    {% if role == 'ROLE_ADMIN' %}
+                                        <span class="badge badge-info">
+                                            <i class="fas fa-crown"></i> Admin
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <!-- Informations supplémentaires -->
+                            <div class="mb-3 text-muted small">
+                                <p class="mb-1">
+                                    <i class="fas fa-id-card"></i> ID: <code>{{ agent.id }}</code>
+                                </p>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 flex-wrap">
+                                {% set isAdmin = false %}
+                                {% for role in agent.roles %}
+                                    {% if role == 'ROLE_ADMIN' %}
+                                        {% set isAdmin = true %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if not isAdmin %}
+                                    <a href="{{ path('app_agent_role', {'id': agent.id}) }}" 
+                                       class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-shield-alt"></i> Promouvoir Admin
+                                    </a>
+                                {% else %}
+                                    <span class="badge badge-light">Administrateur</span>
+                                {% endif %}
+
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        onclick="confirmDelete({{ agent.id }}, '{{ agent.nom }} {{ agent.prenom }}')">
+                                    <i class="fas fa-trash-alt"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- État vide -->
+        <div class="alert alert-info text-center py-5" role="alert">
+            <i class="fas fa-info-circle fa-3x mb-3"></i>
+            <h5>Aucun agent pour le moment</h5>
+            <p class="mb-0 text-muted">Commencez en créant votre premier agent</p>
+            <a href="{{ path('app_ajouter_agent') }}" class="btn btn-primary btn-sm mt-3">
+                <i class="fas fa-plus"></i> Créer un Agent
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Confirmation suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Êtes-vous sûr de vouloir supprimer <strong id="agentName"></strong> ? Cette action est irréversible.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                <a id="deleteLink" href="#" class="btn btn-danger">
+                    <i class="fas fa-trash-alt"></i> Supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 4px solid #007bff !important;
+    }
+    
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+</style>
+
+<script>
+    function confirmDelete(agentId, agentName) {
+        document.getElementById('agentName').textContent = agentName;
+        const deleteRoute = '{{ path('app_agent_supprimer', {'id': '__ID__'}) }}';
+        document.getElementById('deleteLink').href = deleteRoute.replace('__ID__', agentId);
+        $('#deleteModal').modal('show');
+    }
+</script>
+
+{% endblock %}

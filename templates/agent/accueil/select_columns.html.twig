@@ -1,0 +1,302 @@
+{% block body %}
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+        .header {
+            width: 100%;
+            padding: 20px;
+            background-color: #ffffff;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .logo-container img {
+            height: 80px;
+            width: auto;
+            margin: 0 20px;
+        }
+        h1 {
+            font-size: 24px;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .fieldsetcustom {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+            background-color: #fafafa;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #3565AE;
+            color: #ffffff;
+        }
+        td {
+            background-color: #ffffff;
+        }
+        .date-span {
+            display: block;
+            margin: 20px 0 10px;
+            font-weight: bold;
+            color: #3565AE;
+            font-size: 16px;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn-container button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #ffffff;
+            background-color: #3565AE;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-container button:hover {
+            background-color: #254a7f;
+        }
+        .column-selection {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        #columnButton {
+            background-color: #3565AE;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #columnButton:hover {
+            background-color: #254a7f;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #ffffff;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 4px;
+            z-index: 1;
+            margin-top: 10px;
+            min-width: 200px;
+        }
+        .dropdown-content label {
+            display: block;
+            padding: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .dropdown-content label:hover {
+            background-color: #f1f1f1;
+        }
+        .dropdown-content input[type="checkbox"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        .contact-info {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-top: auto;
+            padding: 20px 0;
+            background-color: #ffffff;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Afficher/Masquer la liste déroulante lorsque le bouton est cliqué
+            $("#columnButton").click(function () {
+                $("#columnDropdown").toggle();
+            });
+
+            // Gérer la sélection des colonnes
+            $('input[type="checkbox"]').change(function () {
+                var column = $(this).data('column');
+                var isChecked = $(this).is(':checked');
+                $('table').find('tr').each(function () {
+                    if (isChecked) {
+                        $(this).find('td:eq(' + column + '), th:eq(' + column + ')').show();
+                    } else {
+                        $(this).find('td:eq(' + column + '), th:eq(' + column + ')').hide();
+                    }
+                });
+            });
+
+            // Cacher la liste déroulante si on clique en dehors
+            $(document).click(function (event) {
+                if (!$(event.target).closest('#columnButton, #columnDropdown').length) {
+                    $("#columnDropdown").hide();
+                }
+            });
+
+            // Exporter le tableau en Excel
+            $("#btnExport").click(function () {
+                let table = document.getElementsByTagName("table");
+                TableToExcel.convert(table[0], {
+                    name: `suivi.xlsx`,
+                    sheet: {
+                        name: 'Usermanagement'
+                    }
+                });
+            });
+
+            // Soumettre les colonnes sélectionnées pour l'export PDF
+            $("#btnExportPdf").click(function () {
+                var selectedColumns = [];
+                $('input[type="checkbox"]:checked').each(function () {
+                    selectedColumns.push($(this).data('column'));
+                });
+                $("#selectedColumns").val(selectedColumns.join(','));
+                $("#exportPdfForm").submit();
+            });
+        });
+    </script>
+
+    <div class="content">
+        <div class="header">
+            <div class="logo-container">
+                <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left">
+                <img src="{{ base64Image3 }}" alt="Logo Société 3" class="logo-center">
+                <img src="{{ base64Image2 }}" alt="Logo Société 2" class="logo-right">
+            </div>
+        </div>
+
+        <fieldset class="fieldsetcustom">
+            <div style="padding-bottom: 20px">
+                {% if evenementsuivi %}
+                <strong style="color: #3565AE"> Client : </strong>{{ evenementsuivi.leclient.nom }} <br>
+                <strong style="color: #3565AE"> Événement : </strong>{{ evenementsuivi.nom }} <br>
+                {% endif %}
+                <strong style="color: #3565AE"> Période : </strong>
+                {% if start_Date is empty and end_Date is not empty %}
+                    Du {{ minDate }} au {{ end_Date }}
+                {% elseif start_Date is empty and end_Date is empty %}
+                    Du {{ minDate }} au {{ maxDate }}
+                {% elseif start_Date is not empty and end_Date is empty %}
+                    Du {{ start_Date }} au  {{ maxDate }}
+                {% elseif start_Date is not empty and end_Date is not empty %}
+                    Du {{ start_Date }} au {{ end_Date }}
+                {% endif %}
+                <br>
+                <strong style="color: #3565AE"> Cumul poids : </strong>{{ cumulpoids }} T<br>
+            </div>
+
+            <div class="column-selection">
+                <button id="columnButton" class="btn btn-primary">Colonnes</button>
+                <div id="columnDropdown" class="dropdown-content">
+                    <label><input type="checkbox" data-column="0" checked> Flux</label>
+                    <label><input type="checkbox" data-column="1" checked> Type de Contenant</label>
+                    <label><input type="checkbox" data-column="2" checked> Volume de Contenant (m3)</label>
+                    <label><input type="checkbox" data-column="3" checked> Poids (T)</label>
+                    <label><input type="checkbox" data-column="4" checked> Date de Soumission</label>
+                    <label><input type="checkbox" data-column="5" checked> Exutoire</label>
+                    <label><input type="checkbox" data-column="6" checked> N° Bordereau</label>
+                </div>
+            </div>
+
+            {% set previousDate = null %}
+            {% for date, suivisByDate in suivisGroupes %}
+                <span class="date-span">Suivi flux du {{ date }}</span>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Flux</th>
+                            <th>Type de Contenant</th>
+                            <th>Volume de Contenant (m3)</th>
+                            <th>Poids (T)</th>
+                            <th>Date de Soumission</th>
+                            <th>Exutoire</th>
+                            <th>N° Bordereau</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for matiere, suivis in suivisByDate %}
+                            {% for suiviData in suivis %}
+                                <tr>
+                                    <td>{{ suiviData.suivi.flux }}</td>
+                                    <td>{{ suiviData.suivi.typecontenant }}</td>
+                                    <td>{{ suiviData.suivi.volumecontenant }}</td>
+                                    <td>{{ suiviData.suivi.poids }}</td>
+                                    <td>{{ suiviData.suivi.datedesoumission|date('d-m-Y') }}</td>
+                                    <td>{{ suiviData.suivi.exutoire }}</td>
+                                    <td>{{ suiviData.suivi.numerobordereau }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% set previousDate = date %}
+            {% endfor %}
+        </fieldset>
+    </div>
+
+    <div class="btn-container">
+        <button type="button" class="btn btn-primary" id="btnExport">Exporter en Excel</button>
+        <button type="button" class="btn btn-primary" id="btnExportPdf">Exporter en PDF</button>
+    </div>
+
+    <form id="exportPdfForm" method="post" action="{{ path('app_generate_pdf') }}">
+        <!-- Champs cachés pour envoyer les colonnes sélectionnées et les données -->
+        <input type="hidden" name="client" value="{{ client }}">
+        <input type="hidden" name="start_Date" value="{{ start_Date }}">
+        <input type="hidden" name="end_Date" value="{{ end_Date }}">
+        <input type="hidden" name="evenementid" value="{{ evenementsuivi.id }}">
+        <input type="hidden" name="nomatiere" value="{{ matiere }}">
+        <input type="hidden" id="selectedColumns" name="selectedColumns">
+    </form>
+
+    <div class="contact-info">
+        <strong>RE’UP SAS</strong><br>
+        2 square Vitruve BAL 14.08 75020 Paris France<br>
+        contact@bereup.com – 06 68 83 20 98<br>
+        <a href="http://www.bereup.com">www.bereup.com</a>
+    </div>
+{% endblock %}
+

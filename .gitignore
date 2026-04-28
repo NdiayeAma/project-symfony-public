@@ -1,0 +1,13 @@
+/.phpunit.result.cache
+/bin/.phpunit
+/phpunit.xml.dist
+/var/
+/vendor/
+/node_modules/
+/public/build/
+/.env.local
+/.env.local.php
+/.env.test.local
+/.idea/
+/.vscode/
+*.Zone.Identifier

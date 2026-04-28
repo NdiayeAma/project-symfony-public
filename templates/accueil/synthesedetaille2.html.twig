@@ -1,0 +1,150 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block body %}
+    <style>
+        /* Définition des styles pour les tableaux */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px; /* Espacement entre les tableaux */
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+            max-width: 150px; /* Largeur maximale des cellules */
+            word-wrap: break-word; /* Permettre le retour à la ligne des mots longs */
+            font-size: 12px; /* Taille de la police */
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        /* Appliquer une page de rupture avant chaque tableau sauf le premier */
+        table:not(:first-child) {
+            page-break-before: always;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#btnExport").click(function () {
+                let table = document.getElementsByTagName("table");
+                console.log(table);
+                debugger;
+                TableToExcel.convert(table[0], {
+                    name: `suivi détaillé-du {{ date }}.xlsx`,
+                    sheet: {
+                        name: 'Usermanagement'
+                    }
+                });
+            });
+        });
+    </script>
+
+    <table hidden="hidden">
+        <thead>
+        <tr>
+            <th>Evenement</th>
+            <th>Centre de tri</th>
+            <th>Client</th>
+            <th>Flux</th>
+            <th>Type de Contenant</th>
+            <th>Volume de Contenant</th>
+            <th>Poids</th>
+            <th>Nombre de contenants</th>
+            <th>Qualité du Tri</th>
+            <th>Date de Soumission</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% set previousDate = null %}
+        {% for date, suivisByDate in suivisGroupes %}
+            {% for matiere, suivis in suivisByDate %}
+                {% for suiviData in suivis %}
+                <tr>
+                    <td>{{ suiviData.suivi.evenement.nom }}</td>
+                    <td>{{ suiviData.suivi.centredetris ? suiviData.suivi.centredetris.nom : '-' }}</td>
+                    <td>{{ suiviData.suivi.leclient.nom }}</td>
+                    <td>{{ suiviData.suivi.flux }}</td>
+                    <td>{{ suiviData.suivi.typecontenant }}</td>
+                    <td>{{ suiviData.suivi.volumecontenant }}</td>
+                    <td>{{ suiviData.suivi.poids }}</td>
+                    <td>{{ suiviData.suivi.collecte }}</td>
+                    <td>{{ suiviData.suivi.qualitedetribennes }}</td>
+                    <td>Le {{ suiviData.suivi.datedesoumission|date('d-m-Y') }} à {{ suiviData.suivi.heure|date('H:s')}} par {{ suiviData.suivi.auteur }}  </td>
+                </tr>
+                {% endfor %}
+
+            {% endfor %}
+            {% set previousDate = date %}
+        {% endfor %}
+        </tbody>
+    </table>
+
+
+    
+    <strong style="color: #3565AE"> cumul poids : </strong>{{ cumulpoids }} <br>
+
+    {% set previousDate = null %}
+    {% for date, suivisByDate in suivisGroupes %}
+        <span>Suivi flux du {{ date }}</span>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Evenement</th>
+                    <th>Centre de tri</th>
+                    <th>Client</th>
+                    <th>Flux</th>
+                    <th>Type de Contenant</th>
+                    <th>Volume de Contenant</th>
+                    <th>Poids</th>
+                    <th>Nombre de contenants</th>
+                    <th>Qualité du Tri</th>
+                    <th>Date de Soumission</th>
+                </tr>
+                </thead>
+
+            <tbody>
+                
+        {% for matiere, suivis in suivisByDate %}
+            {% for suiviData in suivis %}
+                    <tr>
+                        <td>{{ suiviData.suivi.evenement.nom }}</td>
+                        <td>{{ suiviData.suivi.centredetris ? suiviData.suivi.centredetris.nom : '-' }}</td>
+                        <td>{{ suiviData.suivi.leclient.nom }}</td>
+                        <td>{{ suiviData.suivi.flux }}</td>
+                        <td>{{ suiviData.suivi.typecontenant }}</td>
+                        <td>{{ suiviData.suivi.volumecontenant }}</td>
+                        <td>{{ suiviData.suivi.poids }}</td>
+                        <td>{{ suiviData.suivi.collecte }}</td>
+                        <td>{{ suiviData.suivi.qualitedetribennes }}</td>
+                        <td>Le   {{ suiviData.suivi.datedesoumission|date('d-m-Y') }} à {{ suiviData.suivi.heure|date('H:s')}} par {{ suiviData.suivi.auteur }}  </td>
+                    </tr>
+                {% endfor %}
+        {% endfor %}
+                </tbody>
+            </table>
+
+        {% set previousDate = date %}
+    {% endfor %}
+    <form method="post" action="/pdf-suivi" enctype="multipart/form-data" >
+
+        <input name="client" type="number" value="{{ client.id }}" hidden="hidden">
+        <input name="start_Date" type="date" value="{{ start_Date }}" hidden="hidden">
+        <input name="evenementid" type="number" value="{{ evenement.id }}" hidden="hidden">
+        <input name="nomatiere" type="text" value="{{ matiere }}" hidden="hidden">
+        <input name="end_Date" type="date" value="{{ end_Date }}" hidden="hidden">
+        <button style="float: left" type="submit" class="btn btn-primary" data-toggle="button" aria-pressed="false" autocomplete="off">
+            Télécharger en pdf
+        </button>
+    </form>
+    <button type="button" class="btn btn-primary" id="btnExport" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end" style="margin-left: 10px;">
+        Exporter en excel
+    </button>
+    <button style="align-self: center" onclick="location.href='{{ path('app_recherche_synthese_detaille') }}'" type="button" class="btn btn-primary" data-toggle="button" aria-pressed="false" autocomplete="off">
+        Retour
+    </button>
+
+{% endblock %}

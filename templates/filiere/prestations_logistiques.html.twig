@@ -1,0 +1,389 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Prestations Logistiques{% endblock %}
+
+{% block body %}
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    </head>
+
+    <style>
+        .prestations-container {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .prestation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .prestation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .prestation-card.selected {
+            border: 2px solid #007bff;
+            background-color: #f8f9ff;
+        }
+
+        .prestation-checkbox {
+            transform: scale(1.5);
+            margin-right: 15px;
+        }
+
+        .prestation-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .prestation-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .recap-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .btn-finaliser {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-finaliser:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #20c997, #17a2b8);
+            color: white;
+        }
+
+        .btn-finaliser:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .element-panier {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .element-nom {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .element-quantite {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .prestation-card:disabled,
+        .prestation-card[disabled] {
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .prestation-card input:disabled {
+            cursor: not-allowed;
+        }
+
+        .prestation-card.disabled {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+            opacity: 0.6;
+        }
+
+        .prestation-card.disabled .prestation-title {
+            color: #6c757d;
+        }
+
+        .prestation-card.disabled .prestation-description {
+            color: #adb5bd;
+        }
+
+        .prestation-price {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-left: 10px;
+            display: inline-block;
+        }
+    </style>
+
+    <div class="prestations-container">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="mb-0">Prestations Logistiques</h3>
+                        <span class="text-muted">Étape 2/3</span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Sélectionnez les prestations logistiques dont vous avez besoin pour finaliser votre commande.
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Note :</strong> Les prestations d'aide au chargement ne peuvent pas être combinées avec la livraison.
+                        <br>
+                        <small>• Si vous choisissez la livraison, nous nous occupons du chargement</small>
+                        <br>
+                        <small>• Si vous venez récupérer, vous pouvez demander une aide au chargement</small>
+                    </div>
+
+                    <!-- Récapitulatif du panier -->
+                    <div class="mb-4">
+                        <h5>Votre sélection :</h5>
+                        {% for element in elements %}
+                            <div class="element-panier">
+                                <div class="element-nom">{{ element.designation }}</div>
+                                <div class="element-quantite">
+                                    Quantité : {{ element.quantite }} | 
+                                    Matériau : {{ element.materiaux ?? 'Non spécifié' }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Prestations disponibles -->
+                    <form method="post" id="prestationsForm">
+                        <div class="prestation-card" data-prestation="chariot_elevateur">
+                            <div class="form-check">
+                                <input class="form-check-input prestation-checkbox" type="checkbox" 
+                                       name="prestations[]" value="chariot_elevateur" id="chariot_elevateur">
+                                <label class="form-check-label" for="chariot_elevateur">
+                                    <div class="prestation-title">
+                                        <i class="bi bi-truck me-2"></i>
+                                        Aide au chargement avec chariot élévateur
+                                        <span class="prestation-price">90€ HT/heure</span>
+                                    </div>
+                                    <div class="prestation-description">
+                                        Assistance professionnelle avec équipement de levage pour un chargement sécurisé et efficace.
+                                        <br><small class="text-muted">Toute heure entamée est due</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="prestation-card" data-prestation="manutention">
+                            <div class="form-check">
+                                <input class="form-check-input prestation-checkbox" type="checkbox" 
+                                       name="prestations[]" value="manutention" id="manutention">
+                                <label class="form-check-label" for="manutention">
+                                    <div class="prestation-title">
+                                        <i class="bi bi-people me-2"></i>
+                                        Aide au chargement manutention
+                                    </div>
+                                    <div class="prestation-description">
+                                        Équipe de manutentionnaires qualifiés pour vous aider au chargement de vos matériaux.
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="prestation-card" data-prestation="livraison_idf">
+                            <div class="form-check">
+                                <input class="form-check-input prestation-checkbox" type="checkbox" 
+                                       name="prestations[]" value="livraison_idf" id="livraison_idf">
+                                <label class="form-check-label" for="livraison_idf">
+                                    <div class="prestation-title">
+                                        <i class="bi bi-geo-alt me-2"></i>
+                                        Livraison Île de France
+                                        <span class="prestation-price">250€ HT</span>
+                                    </div>
+                                    <div class="prestation-description">
+                                        Service de livraison à domicile dans toute l'Île de France avec véhicule adapté.
+                                        <br><small class="text-muted">Pour un volume de 20m³, manutention incluse</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-finaliser" id="btnFinaliser">
+                                <i class="bi bi-calendar-check me-2"></i>
+                                Continuer vers la sélection du créneau
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="recap-card">
+                        <h5 class="mb-3">Récapitulatif</h5>
+                        
+                        <div class="mb-3">
+                            <strong>Éléments sélectionnés :</strong>
+                            <ul class="list-unstyled mt-2">
+                                {% for element in elements %}
+                                    <li class="mb-1">
+                                        <small>{{ element.designation }} ({{ element.quantite }})</small>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong>Prestations sélectionnées :</strong>
+                            <div id="prestationsRecap" class="mt-2">
+                                <em class="text-muted">Aucune prestation sélectionnée</em>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <small>Vous pouvez finaliser votre commande même sans sélectionner de prestations logistiques.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion de la sélection des prestations avec exclusions
+        document.querySelectorAll('.prestation-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const card = this.closest('.prestation-card');
+                const prestationType = this.value;
+                
+                if (this.checked) {
+                    card.classList.add('selected');
+                    
+                    // Si livraison est sélectionnée, désactiver les aides
+                    if (prestationType === 'livraison_idf') {
+                        desactiverAides();
+                    }
+                    // Si une aide est sélectionnée, désactiver la livraison
+                    else if (prestationType === 'chariot_elevateur' || prestationType === 'manutention') {
+                        desactiverLivraison();
+                    }
+                } else {
+                    card.classList.remove('selected');
+                    
+                    // Si on désélectionne la livraison, réactiver les aides
+                    if (prestationType === 'livraison_idf') {
+                        reactiverAides();
+                    }
+                    // Si on désélectionne toutes les aides, réactiver la livraison
+                    else if (prestationType === 'chariot_elevateur' || prestationType === 'manutention') {
+                        if (!isAnyAideSelected()) {
+                            reactiverLivraison();
+                        }
+                    }
+                }
+                updatePrestationsRecap();
+            });
+        });
+
+        function desactiverAides() {
+            const aides = ['chariot_elevateur', 'manutention'];
+            aides.forEach(aide => {
+                const checkbox = document.querySelector(`input[value="${aide}"]`);
+                const card = checkbox.closest('.prestation-card');
+                if (checkbox.checked) {
+                    checkbox.checked = false;
+                    card.classList.remove('selected');
+                }
+                checkbox.disabled = true;
+                card.style.opacity = '0.5';
+                card.style.pointerEvents = 'none';
+            });
+        }
+
+        function reactiverAides() {
+            const aides = ['chariot_elevateur', 'manutention'];
+            aides.forEach(aide => {
+                const checkbox = document.querySelector(`input[value="${aide}"]`);
+                const card = checkbox.closest('.prestation-card');
+                checkbox.disabled = false;
+                card.style.opacity = '1';
+                card.style.pointerEvents = 'auto';
+            });
+        }
+
+        function desactiverLivraison() {
+            const livraisonCheckbox = document.querySelector('input[value="livraison_idf"]');
+            const livraisonCard = livraisonCheckbox.closest('.prestation-card');
+            if (livraisonCheckbox.checked) {
+                livraisonCheckbox.checked = false;
+                livraisonCard.classList.remove('selected');
+            }
+            livraisonCheckbox.disabled = true;
+            livraisonCard.style.opacity = '0.5';
+            livraisonCard.style.pointerEvents = 'none';
+        }
+
+        function reactiverLivraison() {
+            const livraisonCheckbox = document.querySelector('input[value="livraison_idf"]');
+            const livraisonCard = livraisonCheckbox.closest('.prestation-card');
+            livraisonCheckbox.disabled = false;
+            livraisonCard.style.opacity = '1';
+            livraisonCard.style.pointerEvents = 'auto';
+        }
+
+        function isAnyAideSelected() {
+            const chariotCheckbox = document.querySelector('input[value="chariot_elevateur"]');
+            const manutentionCheckbox = document.querySelector('input[value="manutention"]');
+            return chariotCheckbox.checked || manutentionCheckbox.checked;
+        }
+
+        function updatePrestationsRecap() {
+            const selectedPrestations = [];
+            const prestationNames = {
+                'chariot_elevateur': 'Aide au chargement avec chariot élévateur',
+                'manutention': 'Aide au chargement manutention',
+                'livraison_idf': 'Livraison Île de France'
+            };
+
+            document.querySelectorAll('.prestation-checkbox:checked').forEach(checkbox => {
+                selectedPrestations.push(prestationNames[checkbox.value]);
+            });
+
+            const recapDiv = document.getElementById('prestationsRecap');
+            if (selectedPrestations.length > 0) {
+                recapDiv.innerHTML = '<ul class="list-unstyled mb-0"><li>' + 
+                    selectedPrestations.join('</li><li>') + '</li></ul>';
+            } else {
+                recapDiv.innerHTML = '<em class="text-muted">Aucune prestation sélectionnée</em>';
+            }
+        }
+
+        // Validation du formulaire
+        document.getElementById('prestationsForm').addEventListener('submit', function(e) {
+            const btnFinaliser = document.getElementById('btnFinaliser');
+            btnFinaliser.disabled = true;
+            btnFinaliser.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Traitement en cours...';
+        });
+    </script>
+{% endblock %} 

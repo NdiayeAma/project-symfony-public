@@ -1,0 +1,320 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .event-card {
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+        .card-title {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .card-text {
+            color: #34495e;
+        }
+        .event-logo {
+            max-height: 150px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            color: #2c3e50;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #3498db;
+        }
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .status-en-cours {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .status-a-venir {
+            background-color: #3498db;
+            color: white;
+        }
+        .status-passe {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        .card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+        .events-filters {
+            background-color: #f3f4f6;
+            border-radius: 999px;
+            padding: 4px;
+        }
+        .events-filter-btn {
+            border: none;
+            background: transparent;
+            border-radius: 999px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6b7280;
+            flex: 1;
+        }
+        .events-filter-btn.active {
+            background-color: #ffffff;
+            color: #111827;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <h1 class="mb-0">Liste des événements</h1>
+
+            <form method="get" action="{{ path('app_visu_evenement') }}" class="d-flex gap-2">
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Rechercher un événement par nom..."
+                    value="{{ search|default('') }}"
+                >
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i> Rechercher
+                </button>
+            </form>
+        </div>
+
+        <div class="events-filters d-flex justify-content-between align-items-center mb-4">
+            <button type="button" class="events-filter-btn active" data-events-filter="all">
+                Tous
+            </button>
+            <button type="button" class="events-filter-btn" data-events-filter="en_cours">
+                En cours
+            </button>
+            <button type="button" class="events-filter-btn" data-events-filter="a_venir">
+                À venir
+            </button>
+            <button type="button" class="events-filter-btn" data-events-filter="passes">
+                Passés
+            </button>
+        </div>
+
+        {% if evenementsEnCours is not empty %}
+            <div class="events-section" data-events-section="en_cours">
+                <h2 class="section-title">
+                    <i class="fas fa-play-circle me-2"></i>
+                    Événements en cours
+                </h2>
+                <div class="row">
+                    {% for evenement in evenementsEnCours %}
+                        <div class="col-md-4 mb-4">
+                            <a href="{{ path('app_evenement_detail', {'id': evenement.id}) }}" class="card-link">
+                                <div class="card event-card">
+                                    <span class="status-badge status-en-cours">En cours</span>
+                                    {% if evenement.logo %}
+                                        <img src="{{ asset('uploads/' ~ evenement.logo.nom) }}" class="card-img-top event-logo" alt="Logo {{ evenement.nom }}">
+                                    {% else %}
+                                        <div class="text-center p-4">
+                                            <i class="fas fa-calendar-alt fa-4x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-calendar-alt me-2"></i>
+                                            {{ evenement.nom }}
+                                        </h5>
+                                        <hr>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock me-2"></i>
+                                            <strong>Dates :</strong><br>
+                                            Du {{ evenement.datedebut|date('d/m/Y') }} au {{ evenement.datefin|date('d/m/Y') }}
+                                        </p>
+                                        {% if evenement.leclient %}
+                                            <p class="card-text">
+                                                <i class="fas fa-building me-2"></i>
+                                                <strong>Client :</strong> {{ evenement.leclient.nom }}
+                                            </p>
+                                        {% endif %}
+                                        {% if evenement.sites|length > 0 %}
+                                            <p class="card-text">
+                                                <i class="fas fa-map-marker-alt me-2"></i>
+                                                <strong>Sites :</strong>
+                                                {% for site in evenement.sites %}
+                                                    {{ site.nom }}{% if not loop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if evenementsAVenir is not empty %}
+            <div class="events-section" data-events-section="a_venir">
+                <h2 class="section-title">
+                    <i class="fas fa-clock me-2"></i>
+                    Événements à venir
+                </h2>
+                <div class="row">
+                    {% for evenement in evenementsAVenir %}
+                        <div class="col-md-4 mb-4">
+                            <a href="{{ path('app_evenement_detail', {'id': evenement.id}) }}" class="card-link">
+                                <div class="card event-card">
+                                    <span class="status-badge status-a-venir">À venir</span>
+                                    {% if evenement.logo %}
+                                        <img src="{{ asset('uploads/' ~ evenement.logo.nom) }}" class="card-img-top event-logo" alt="Logo {{ evenement.nom }}">
+                                    {% else %}
+                                        <div class="text-center p-4">
+                                            <i class="fas fa-calendar-alt fa-4x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-calendar-alt me-2"></i>
+                                            {{ evenement.nom }}
+                                        </h5>
+                                        <hr>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock me-2"></i>
+                                            <strong>Dates :</strong><br>
+                                            Du {{ evenement.datedebut|date('d/m/Y') }} au {{ evenement.datefin|date('d/m/Y') }}
+                                        </p>
+                                        {% if evenement.leclient %}
+                                            <p class="card-text">
+                                                <i class="fas fa-building me-2"></i>
+                                                <strong>Client :</strong> {{ evenement.leclient.nom }}
+                                            </p>
+                                        {% endif %}
+                                        {% if evenement.sites|length > 0 %}
+                                            <p class="card-text">
+                                                <i class="fas fa-map-marker-alt me-2"></i>
+                                                <strong>Sites :</strong>
+                                                {% for site in evenement.sites %}
+                                                    {{ site.nom }}{% if not loop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if evenementsPasses is not empty %}
+            <div class="events-section" data-events-section="passes">
+                <h2 class="section-title">
+                    <i class="fas fa-history me-2"></i>
+                    Événements passés
+                </h2>
+                <div class="row">
+                    {% for evenement in evenementsPasses %}
+                        <div class="col-md-4 mb-4">
+                            <a href="{{ path('app_evenement_detail', {'id': evenement.id}) }}" class="card-link">
+                                <div class="card event-card">
+                                    <span class="status-badge status-passe">Passé</span>
+                                    {% if evenement.logo %}
+                                        <img src="{{ asset('uploads/' ~ evenement.logo.nom) }}" class="card-img-top event-logo" alt="Logo {{ evenement.nom }}">
+                                    {% else %}
+                                        <div class="text-center p-4">
+                                            <i class="fas fa-calendar-alt fa-4x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-calendar-alt me-2"></i>
+                                            {{ evenement.nom }}
+                                        </h5>
+                                        <hr>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock me-2"></i>
+                                            <strong>Dates :</strong><br>
+                                            Du {{ evenement.datedebut|date('d/m/Y') }} au {{ evenement.datefin|date('d/m/Y') }}
+                                        </p>
+                                        {% if evenement.leclient %}
+                                            <p class="card-text">
+                                                <i class="fas fa-building me-2"></i>
+                                                <strong>Client :</strong> {{ evenement.leclient.nom }}
+                                            </p>
+                                        {% endif %}
+                                        {% if evenement.sites|length > 0 %}
+                                            <p class="card-text">
+                                                <i class="fas fa-map-marker-alt me-2"></i>
+                                                <strong>Sites :</strong>
+                                                {% for site in evenement.sites %}
+                                                    {{ site.nom }}{% if not loop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if evenementsEnCours is empty and evenementsAVenir is empty and evenementsPasses is empty %}
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle me-2"></i>
+                Aucun événement n'est disponible pour le moment.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('[data-events-filter]');
+            const sections = document.querySelectorAll('.events-section');
+
+            function applyFilter(filter) {
+                sections.forEach(section => {
+                    const sectionFilter = section.getAttribute('data-events-section');
+
+                    if (filter === 'all' || filter === sectionFilter) {
+                        section.classList.remove('d-none');
+                    } else {
+                        section.classList.add('d-none');
+                    }
+                });
+            }
+
+            buttons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const filter = this.getAttribute('data-events-filter');
+
+                    buttons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    applyFilter(filter);
+                });
+            });
+        });
+    </script>
+{% endblock %} 

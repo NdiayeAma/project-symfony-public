@@ -1,0 +1,39 @@
+{% if value is not empty and value|length > 0 %}
+    {% set prestationsActives = value|filter(p => p.actif is defined and p.actif) %}
+    {% if prestationsActives|length > 0 %}
+        <div class="prestations-display">
+            {% for prestation in prestationsActives %}
+                <span class="badge bg-info me-1 mb-1">
+                    {% if prestation.type is defined %}
+                        {% if prestation.type == 'chariot_elevateur' %}
+                            🚛
+                        {% elseif prestation.type == 'manutention' %}
+                            👥
+                        {% elseif prestation.type == 'livraison_idf' %}
+                            🗺️
+                        {% else %}
+                            📦
+                        {% endif %}
+                    {% endif %}
+                    {{ prestation.nom is defined ? prestation.nom : 'Prestation' }}
+                </span>
+            {% endfor %}
+        </div>
+        <small class="text-muted">{{ prestationsActives|length }} prestation(s)</small>
+    {% else %}
+        <span class="text-muted">Aucune prestation active</span>
+    {% endif %}
+{% else %}
+    <span class="text-muted">Aucune prestation</span>
+{% endif %}
+
+<style>
+.prestations-display {
+    margin-bottom: 5px;
+}
+
+.prestations-display .badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+</style> 

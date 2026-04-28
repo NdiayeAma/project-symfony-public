@@ -1,0 +1,22 @@
+RE'UP · Prestations logistiques
+
+Bonjour {{ name }},
+
+Excellente nouvelle ! Votre demande de réservation a été ACCEPTÉE.
+
+Détails principaux
+{% if reservation.id is defined %}- Référence : #{{ reservation.id }}{% endif %}
+{% if inventaire is defined and inventaire.marque is defined %}- Article : {{ inventaire.marque }}{% endif %}
+{% if reservation.quantiteReservee is defined %}- Quantité réservée : {{ reservation.quantiteReservee }}{% endif %}
+{% if structure is defined %}- Structure : {{ structure }}{% endif %}
+{% if reservation.statut is defined %}- Statut : {{ reservation.statut }}{% endif %}
+
+Le récapitulatif détaillé est en pièce jointe (PDF).
+
+Gérez votre réservation depuis votre espace :
+{{ portalUrl }}
+
+Cordialement,
+L’équipe RE'UP
+
+(Prévisualisation) {{ preheader }}

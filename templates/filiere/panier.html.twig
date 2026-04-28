@@ -1,0 +1,466 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Mon Panier{% endblock %}
+
+{% block body %}
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    </head>
+
+
+
+    <style>
+        @media (max-width: 768px) {
+            .ea-header {
+                padding: 6px 12px;
+                height: auto;
+                flex-wrap: wrap;
+            }
+
+            .ea-user-menu__name {
+                font-size: 12px;
+            }
+
+            .cart-icon i {
+                font-size: 18px !important;
+            }
+
+            .cart-wrapper {
+                padding-top: 60px;
+            }
+
+            .product-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .quantity-btn {
+                width: 24px;
+                height: 24px;
+                font-size: 12px;
+            }
+
+            .quantity-input {
+                width: 50px;
+                font-size: 14px;
+            }
+
+            .product-card .row > div {
+                margin-bottom: 10px;
+            }
+
+            .product-card {
+                padding: 10px;
+            }
+
+            .summary-card {
+                position: static;
+                margin-top: 20px;
+            }
+
+            h4, h5, h6 {
+                font-size: 1rem;
+            }
+
+            .checkout-btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+
+        .ea-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            z-index: 1000;
+        }
+        .ea-user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ea-user-menu__name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+
+        .ea-user-menu__name svg {
+            margin-right: 6px;
+        }
+
+        .ea-user-menu__dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            min-width: 140px;
+            display: none;
+            flex-direction: column;
+            padding: 8px 0;
+            z-index: 1100;
+        }
+        .ea-header a.position-relative {
+            margin-right: 16px;
+        }
+
+        .ea-user-menu__dropdown a {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #d00;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .ea-user-menu__dropdown a:hover {
+            background-color: #f8d7da;
+            color: #a00;
+        }
+        .cart-icon {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+
+        .cart-count-badge {
+            position: absolute;
+            top: -2px;
+            right: -6px;
+            background-color: red;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 50%;
+            padding: 2px 6px;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .cart-wrapper {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        .product-card .col-md-4 p {
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+        }
+
+        .remove-btn {
+            color: #dc2626;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            color: #991b1b;
+        }
+
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            background: #f3f4f6;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .quantity-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .discount-badge {
+            background: #dcfce7;
+            color: #166534;
+            font-size: 0.875rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+    </style>
+    <header class="ea-header">
+        
+        <div class="cart-icon">
+            <a href="{{ path('app_recherche_inventaire_filiere') }}">
+                <i class="bi bi-search fs-5 text-dark"></i>
+            </a>
+        </div>
+        <div class="cart-icon">
+            <a href="">
+                <i class="bi bi-cart3 fs-5 text-dark"></i>
+                {% if panier.elements|length > 0 %}
+                    <span class="cart-count-badge">{{ panier.elements|length }}</span>
+                {% endif %}
+            </a>
+        </div>
+
+        {# 
+        <div class="cart-icon">
+            <a href="{{ path('app_mes_reservations') }}">
+                <i class="bi bi-hourglass fs-5 text-dark"></i>
+            </a>
+        </div>
+        #}
+
+        <div class="ea-user-menu" id="userMenuToggle" tabindex="0">
+        <span class="ea-user-menu__name">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+            </svg>
+            Mon compte ▼
+        </span>
+            <div class="ea-user-menu__dropdown" id="userMenuDropdown">
+                <a href="{{ path('app_profil') }}">Mon profil</a>
+                <a href="{{ path('app_mes_reservations') }}">Mes commandes</a>
+                <a href="/logout">Déconnexion</a>
+            </div>
+        </div>
+    </header>
+    <div class="cart-wrapper">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Liste des éléments du panier -->
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0">Votre Panier</h4>
+                        <span class="text-muted">{{ panier.elements|length }} élément(s)</span>
+                    </div>
+
+                    {% if panier.elements is not empty %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for element in panier.elements %}
+                                <div class="product-card p-3 shadow-sm " data-product-id="{{ element.id }}">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-2">
+                                            {% if element.image is not empty %}
+                                                <img src="{{ asset('uploads/' ~ element.image[0].nom) }}" alt="Produit" class="product-image">
+                                            {% else %}
+                                                <img src="{{ asset('images/no-image.png') }}" alt="Pas d’image" class="product-image">
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <small class="text-muted d-flex align-items-center" style="float: right">
+                                                <i class="bi bi-box"></i>&nbsp; Matériau : {{ element.materiaux ?? 'Inconnu' }}
+                                            </small>
+                                            <h6 class="mb-1">{{ element.designation }}</h6>
+                                            <p class="text-muted mb-0">{{ element.description|length > 50 ? element.description[:50] ~ '...' : element.description }}</p><br>
+
+
+                                            {% if element.etat %}
+                                                <span class="discount-badge mt-3" style="align-self: flex-start;">{{ element.etat }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button class="quantity-btn">-</button>
+                                                <input type="number" class="quantity-input" value="{{ panier.getQuantiteForElement(element.id) }}" min="1" max="{{ element.quantite }}">
+                                                <button class="quantity-btn">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 text-muted small">
+                                            {{ element.quantite }} disponible(s)
+                                        </div>
+                                        <div class="col-md-1 text-end">
+                                            <i class="bi bi-trash remove-btn"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">Votre panier est vide.</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="summary-card p-4 shadow-sm">
+                        <h5 class="mb-3">Récapitulatif</h5>
+                        <ul class="list-unstyled mb-4">
+                            {% for element in panier.elements %}
+                                <li class="d-flex justify-content-between">
+                                    <span>{{ element.materiaux ?? 'Matériau inconnu' }}</span>
+                                    <span>{{ panier.getQuantiteForElement(element.id) }}</span>
+                                </li>
+                            {% endfor %}
+                            <li class="d-flex justify-content-between mt-3 border-top pt-2">
+                                <strong>Total éléments</strong>
+                                {% set totalQuantite = 0 %}
+                                {% for element in panier.elements %}
+                                    {% set totalQuantite = totalQuantite + panier.getQuantiteForElement(element.id) %}
+                                {% endfor %}
+                                <strong>{{ totalQuantite }}</strong>
+                            </li>
+                        </ul>
+                        <form method="post" action="{{ path('panier_reserver') }}">
+                            <button type="submit" class="btn checkout-btn w-100 text-white">Valider le panier</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.product-card').forEach(card => {
+            const minusBtn = card.querySelector('.quantity-btn:first-child');
+            const plusBtn = card.querySelector('.quantity-btn:last-child');
+            const input = card.querySelector('.quantity-input');
+            const productId = card.dataset.productId;
+
+            minusBtn.addEventListener('click', () => {
+                let current = parseInt(input.value);
+                if (current > 1) {
+                    input.value = current - 1;
+                   updateQuantity(card, input.value,productId);
+                }
+            });
+
+            plusBtn.addEventListener('click', () => {
+                let current = parseInt(input.value);
+                let max = parseInt(input.getAttribute('max')) || Infinity;
+
+                if (current < max) {
+                    input.value = current + 1;
+                    updateQuantity(card, input.value, productId);
+                }
+            });
+
+
+            input.addEventListener('change', () => {
+                let current = parseInt(input.value);
+                let max = parseInt(input.getAttribute('max')) || Infinity;
+
+                if (isNaN(current) || current < 1) {
+                    current = 1;
+                } else if (current > max) {
+                    current = max;
+                }
+
+                input.value = current;
+                updateQuantity(card, current, productId);
+            });
+
+        });
+
+        function updateQuantity(card, newQuantity,productId) {
+            fetch(`/panier/update-quantite/${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ quantite: newQuantity }),
+            }).then(response => {
+                if (!response.ok) {
+                    alert('Erreur lors de la mise à jour du panier.');
+                }
+            });
+        }
+    </script>
+    <script>
+        const userMenuToggle = document.getElementById('userMenuToggle');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        userMenuToggle.addEventListener('click', function () {
+            const isVisible = userMenuDropdown.style.display === 'flex';
+            userMenuDropdown.style.display = isVisible ? 'none' : 'flex';
+        });
+
+        // Fermer le menu si on clique en dehors
+        document.addEventListener('click', function (e) {
+            if (!userMenuToggle.contains(e.target)) {
+                userMenuDropdown.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.remove-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const card = this.closest('.product-card');
+                const productId = card.dataset.productId;
+
+                fetch(`/panier/supprimer/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            card.remove();
+                            location.reload();
+                        }
+                    });
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Valider les documents{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Valider les documents</h1>
+
+    <form method="post" action="{{ path('app_valider_documents') }}">
+        <input type="hidden" name="evenement_id" value="{{ evenement.id }}">
+
+        {% for document in documents %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Document {{ loop.index }}</h5>
+                    <p class="card-text">
+                        Nom original : {{ document.originalName }}<br>
+                        Nom du fichier : {{ document.filename }}
+                    </p>
+                    <input type="hidden" name="documents[{{ loop.index0 }}][filename]" value="{{ document.filename }}">
+                    <input type="hidden" name="documents[{{ loop.index0 }}][originalName]" value="{{ document.originalName }}">
+                    <input type="hidden" name="documents[{{ loop.index0 }}][path]" value="{{ document.path }}">
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Valider les documents</button>
+            <a href="{{ path('admin_evenement') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

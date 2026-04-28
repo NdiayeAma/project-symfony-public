@@ -1,0 +1,679 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+{% import 'filiere/_prestations_macro.html.twig' as prestations_macro %}
+
+{% block title %}Mes commandes{% endblock %}
+
+{% block body %}
+    <style>
+        .ea-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            z-index: 1000;
+        }
+
+        .ea-user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ea-user-menu__name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+
+        .ea-user-menu__name svg {
+            margin-right: 6px;
+        }
+
+        .ea-user-menu__dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            min-width: 140px;
+            display: none;
+            flex-direction: column;
+            padding: 8px 0;
+            z-index: 1100;
+        }
+
+        .ea-user-menu__dropdown a {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #d00;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .ea-user-menu__dropdown a:hover {
+            background-color: #f8d7da;
+            color: #a00;
+        }
+
+        .cart-icon {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+
+        .cart-count-badge {
+            position: absolute;
+            top: -2px;
+            right: -6px;
+            background-color: red;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 50%;
+            padding: 2px 6px;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .main-content {
+            margin-top: 60px;
+            padding: 20px;
+        }
+
+        .status-tabs {
+            display: flex;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .status-tab {
+            padding: 12px 24px;
+            border: none;
+            background: none;
+            color: #6c757d;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .status-tab.active {
+            color: #0d6efd;
+            border-bottom-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+
+        .status-tab:hover {
+            color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-en-cours { background-color: #fff3cd; color: #856404; }
+        .status-approuve { background-color: #d1e7dd; color: #0f5132; }
+        .status-refuse { background-color: #f8d7da; color: #721c24; }
+        .status-collecte { background-color: #cfe2ff; color: #084298; }
+
+        .command-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .command-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .command-header {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .command-header:hover {
+            background-color: #f8f9fa;
+        }
+
+        .command-details {
+            padding: 0 20px 20px;
+            display: none;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .command-details.expanded {
+            display: block;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .pagination-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+
+
+        @media (max-width: 768px) {
+            .status-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .status-tab {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+            
+
+            
+            .command-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+
+     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Gestion des onglets de statut
+            const statusTabs = document.querySelectorAll('.status-tab');
+            const commandSections = document.querySelectorAll('.command-section');
+            
+            statusTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetStatus = this.dataset.status;
+                    
+                    // Mise à jour des onglets actifs
+                    statusTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Affichage des sections correspondantes
+                    commandSections.forEach(section => {
+                        if (targetStatus === 'toutes') {
+                            // Pour l'onglet "Toutes", afficher seulement la section "toutes"
+                            if (section.dataset.status === 'toutes') {
+                                section.style.display = 'block';
+                            } else {
+                                section.style.display = 'none';
+                            }
+                        } else {
+                            // Pour les autres onglets, afficher seulement la section correspondante
+                            if (section.dataset.status === targetStatus) {
+                                section.style.display = 'block';
+                            } else {
+                                section.style.display = 'none';
+                            }
+                        }
+                    });
+                    
+                    // Réinitialisation de la pagination et affichage de la première page
+                    setTimeout(() => {
+                        resetPagination();
+                    }, 100);
+                });
+            });
+
+            // Gestion de l'expansion des détails
+            const commandHeaders = document.querySelectorAll('.command-header');
+            commandHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const card = this.closest('.command-card');
+                    const details = card.querySelector('.command-details');
+                    const expandIcon = this.querySelector('.expand-icon');
+                    
+                    details.classList.toggle('expanded');
+                    expandIcon.classList.toggle('expanded');
+                });
+            });
+
+
+
+            // Gestion de la pagination
+            const paginationLinks = document.querySelectorAll('.pagination-link');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.dataset.page;
+                    showPage(page);
+                });
+            });
+        });
+
+
+
+        function showPage(page) {
+            const itemsPerPage = 10;
+            const startIndex = (page - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            
+            // Récupérer seulement les cartes visibles dans la section active
+            const activeSection = document.querySelector('.command-section[style*="block"]') || document.querySelector('.command-section[data-status="toutes"]');
+            const commandCards = activeSection.querySelectorAll('.command-card');
+            
+            // Masquer d'abord toutes les cartes de la section active
+            commandCards.forEach(card => {
+                card.style.display = 'none';
+            });
+            
+            // Puis afficher seulement celles de la page demandée
+            commandCards.forEach((card, index) => {
+                if (index >= startIndex && index < endIndex) {
+                    card.style.display = 'block';
+                }
+            });
+            
+            // Mise à jour de l'onglet actif de pagination
+            document.querySelectorAll('.pagination-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activePageLink = document.querySelector(`[data-page="${page}"]`);
+            if (activePageLink) {
+                activePageLink.classList.add('active');
+            }
+        }
+
+        function resetPagination() {
+            // Afficher seulement la première page de la section active
+            showPage(1);
+        }
+    </script>
+
+    <header class="ea-header">
+        <div class="cart-icon">
+            <a href="{{ path('app_recherche_inventaire_filiere') }}">
+                <i class="bi bi-search fs-5 text-dark"></i>
+            </a>
+        </div>
+
+        <div class="cart-icon">
+            <a href="{{ path('app_filiere_panier') }}">
+                <i class="bi bi-cart3 fs-5 text-dark"></i>
+                {% if app.user and app.user.panier and app.user.panier.elements|length > 0 %}
+                    <span class="cart-count-badge">{{ app.user.panier.elements|length }}</span>
+                {% endif %}
+            </a>
+        </div>
+
+        <div class="ea-user-menu" id="userMenuToggle" tabindex="0">
+            <span class="ea-user-menu__name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                </svg>
+                Mon compte ▼
+            </span>
+            <div class="ea-user-menu__dropdown" id="userMenuDropdown">
+                <a href="{{ path('app_profil') }}">Mon profil</a>
+                <a href="{{ path('app_mes_reservations') }}">Mes commandes</a>
+                <a href="/logout">Déconnexion</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="container">
+             {% for message in app.flashes('success') %}
+                <div class="alert alert-success" id="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-12">
+                    <h1 class="h2 mb-4">Mes commandes</h1>
+                    
+
+
+                    <!-- Onglets de statut -->
+                    <div class="status-tabs">
+                        <button class="status-tab active" data-status="toutes">
+                            Toutes ({{ reservations|length }})
+                        </button>
+                        
+                        {% set enCours = reservations|filter(r => r.statut == 'En cours')|length %}
+                        <button class="status-tab" data-status="en-cours">
+                            En cours ({{ enCours }})
+                        </button>
+                        
+                        {% set approuvees = reservations|filter(r => r.statut == 'Approuvé')|length %}
+                        <button class="status-tab" data-status="approuve">
+                            Approuvées ({{ approuvees }})
+                        </button>
+                        
+                        {% set refusees = reservations|filter(r => r.statut == 'Refusé')|length %}
+                        <button class="status-tab" data-status="refuse">
+                            Refusées ({{ refusees }})
+                        </button>
+                        
+                        {% set collectees = reservations|filter(r => r.statut == 'Collecté')|length %}
+                        <button class="status-tab" data-status="collecte">
+                            Collectées ({{ collectees }})
+                        </button>
+                    </div>
+
+                    <!-- Section Toutes les commandes -->
+                    <div class="command-section" data-status="toutes">
+                    {% for reservation in reservations %}
+                            <div class="command-card">
+                                <div class="command-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                        {% set firstImage = reservation.inventaire.image|first %}
+                                        <img src="{{ asset((firstImage is not empty ? 'uploads/' ~ firstImage.nom : 'images/no-image.png')) }}"
+                                                 class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="Image produit">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</h6>
+                                            <small class="text-muted">
+                                                Quantité: {{ reservation.quantiteReservee }} | 
+                                                Du {{ reservation.dateDebut|date('d/m/Y') }} au {{ reservation.dateFin|date('d/m/Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge status-{{ reservation.statut|lower|replace({' ': '-', 'é': 'e'}) }}">
+                                            {{ reservation.statut is not empty ? reservation.statut : 'Inconnu' }}
+                                        </span>
+                                        <i class="bi bi-chevron-down expand-icon ms-3"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="command-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Détails de la commande</h6>
+                                            <p><strong>Produit:</strong> {{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</p>
+                                            <p><strong>Quantité réservée:</strong> {{ reservation.quantiteReservee }}</p>
+                                            <p><strong>Date de début:</strong> {{ reservation.dateDebut|date('d/m/Y H:i') }}</p>
+                                            <p><strong>Date de fin:</strong> {{ reservation.dateFin|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Informations supplémentaires</h6>
+                                            <p><strong>Statut:</strong> {{ reservation.statut is not empty ? reservation.statut : 'Inconnu' }}</p>
+                                            
+                                            <!-- Prestations logistiques -->
+                                            {{ prestations_macro.prestations_display(reservation.prestationsLogistiques) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">Aucune commande pour le moment.</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Section En cours -->
+                    <div class="command-section" data-status="en-cours" style="display: none;">
+                        {% for reservation in reservations|filter(r => r.statut == 'En cours') %}
+                            <div class="command-card">
+                                <div class="command-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% set firstImage = reservation.inventaire.image|first %}
+                                            <img src="{{ asset((firstImage is not empty ? 'uploads/' ~ firstImage.nom : 'images/no-image.png')) }}"
+                                                 class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="Image produit">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</h6>
+                                            <small class="text-muted">
+                                                Quantité: {{ reservation.quantiteReservee }} | 
+                                                Du {{ reservation.dateDebut|date('d/m/Y') }} au {{ reservation.dateFin|date('d/m/Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge status-en-cours">En cours</span>
+                                        <i class="bi bi-chevron-down expand-icon ms-3"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="command-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Détails de la commande</h6>
+                                            <p><strong>Produit:</strong> {{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</p>
+                                            <p><strong>Quantité réservée:</strong> {{ reservation.quantiteReservee }}</p>
+                                            <p><strong>Date de début:</strong> {{ reservation.dateDebut|date('d/m/Y H:i') }}</p>
+                                            <p><strong>Date de fin:</strong> {{ reservation.dateFin|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Informations supplémentaires</h6>
+                                            <p><strong>Statut:</strong> En cours</p>
+                                            
+                                            <!-- Prestations logistiques -->
+                                            {{ prestations_macro.prestations_display(reservation.prestationsLogistiques) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">Aucune commande en cours.</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Section Approuvées -->
+                    <div class="command-section" data-status="approuve" style="display: none;">
+                        {% for reservation in reservations|filter(r => r.statut == 'Approuvé') %}
+                            <div class="command-card">
+                                <div class="command-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% set firstImage = reservation.inventaire.image|first %}
+                                            <img src="{{ asset((firstImage is not empty ? 'uploads/' ~ firstImage.nom : 'images/no-image.png')) }}"
+                                                 class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="Image produit">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</h6>
+                                            <small class="text-muted">
+                                                Quantité: {{ reservation.quantiteReservee }} | 
+                                                Du {{ reservation.dateDebut|date('d/m/Y') }} au {{ reservation.dateFin|date('d/m/Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge status-approuve">Approuvé</span>
+                                        <i class="bi bi-chevron-down expand-icon ms-3"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="command-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Détails de la commande</h6>
+                                            <p><strong>Produit:</strong> {{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</p>
+                                            <p><strong>Quantité réservée:</strong> {{ reservation.quantiteReservee }}</p>
+                                            <p><strong>Date de début:</strong> {{ reservation.dateDebut|date('d/m/Y H:i') }}</p>
+                                            <p><strong>Date de fin:</strong> {{ reservation.dateFin|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Informations supplémentaires</h6>
+                                            <p><strong>Statut:</strong> Approuvé</p>
+                                            
+                                            <!-- Prestations logistiques -->
+                                            {{ prestations_macro.prestations_display(reservation.prestationsLogistiques) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">Aucune commande approuvée.</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Section Refusées -->
+                    <div class="command-section" data-status="refuse" style="display: none;">
+                        {% for reservation in reservations|filter(r => r.statut == 'Refusé') %}
+                            <div class="command-card">
+                                <div class="command-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% set firstImage = reservation.inventaire.image|first %}
+                                            <img src="{{ asset((firstImage is not empty ? 'uploads/' ~ firstImage.nom : 'images/no-image.png')) }}"
+                                                 class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="Image produit">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</h6>
+                                            <small class="text-muted">
+                                                Quantité: {{ reservation.quantiteReservee }} | 
+                                                Du {{ reservation.dateDebut|date('d/m/Y') }} au {{ reservation.dateFin|date('d/m/Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge status-refuse">Refusé</span>
+                                        <i class="bi bi-chevron-down expand-icon ms-3"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="command-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Détails de la commande</h6>
+                                            <p><strong>Produit:</strong> {{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</p>
+                                            <p><strong>Quantité réservée:</strong> {{ reservation.quantiteReservee }}</p>
+                                            <p><strong>Date de début:</strong> {{ reservation.dateDebut|date('d/m/Y H:i') }}</p>
+                                            <p><strong>Date de fin:</strong> {{ reservation.dateFin|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Informations supplémentaires</h6>
+                                            <p><strong>Statut:</strong> Refusé</p>
+                                            
+                                            <!-- Prestations logistiques -->
+                                            {{ prestations_macro.prestations_display(reservation.prestationsLogistiques) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">Aucune commande refusée.</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Section Collectées -->
+                    <div class="command-section" data-status="collecte" style="display: none;">
+                        {% for reservation in reservations|filter(r => r.statut == 'Collecté') %}
+                            <div class="command-card">
+                                <div class="command-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% set firstImage = reservation.inventaire.image|first %}
+                                            <img src="{{ asset((firstImage is not empty ? 'uploads/' ~ firstImage.nom : 'images/no-image.png')) }}"
+                                                 class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="Image produit">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</h6>
+                                            <small class="text-muted">
+                                                Quantité: {{ reservation.quantiteReservee }} | 
+                                                Du {{ reservation.dateDebut|date('d/m/Y') }} au {{ reservation.dateFin|date('d/m/Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge status-collecte">Collecté</span>
+                                        <i class="bi bi-chevron-down expand-icon ms-3"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="command-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Détails de la commande</h6>
+                                            <p><strong>Produit:</strong> {{ reservation.inventaire.materiaux ?? 'Produit inconnu' }}</p>
+                                            <p><strong>Quantité réservée:</strong> {{ reservation.quantiteReservee }}</p>
+                                            <p><strong>Date de début:</strong> {{ reservation.dateDebut|date('d/m/Y H:i') }}</p>
+                                            <p><strong>Date de fin:</strong> {{ reservation.dateFin|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Informations supplémentaires</h6>
+                                            <p><strong>Statut:</strong> Collecté</p>
+                                            
+                                            <!-- Prestations logistiques -->
+                                            {{ prestations_macro.prestations_display(reservation.prestationsLogistiques) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">Aucune commande collectée.</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if reservations|length > 10 %}
+                        <div class="pagination-wrapper">
+                            <div class="pagination-info">
+                                Affichage de 1 à {{ reservations|length > 10 ? 10 : reservations|length }} sur {{ reservations|length }} commandes
+                            </div>
+                            <nav>
+                                <ul class="pagination">
+                                    {% set totalPages = (reservations|length / 10)|round(0, 'ceil') %}
+                                    {% for page in 1..totalPages %}
+                                        <li class="page-item">
+                                            <a class="page-link pagination-link {% if page == 1 %}active{% endif %}" 
+                                               href="#" data-page="{{ page }}">{{ page }}</a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </nav>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userMenuToggle = document.getElementById('userMenuToggle');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        userMenuToggle.addEventListener('click', function () {
+            const isVisible = userMenuDropdown.style.display === 'flex';
+            userMenuDropdown.style.display = isVisible ? 'none' : 'flex';
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!userMenuToggle.contains(e.target)) {
+                userMenuDropdown.style.display = 'none';
+            }
+        });
+    </script>
+{% endblock %}

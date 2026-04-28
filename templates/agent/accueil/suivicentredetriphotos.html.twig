@@ -1,0 +1,212 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <head>
+        <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var clientSelect = document.getElementById('clientSelect');
+                var siteSelect = document.getElementById('siteSelect');
+                var hallSelect = document.getElementById('hallSelect');
+                var evenementSelect = document.getElementById('evenementSelect');
+
+                clientSelect.addEventListener('change', function() {
+                    var clientId = clientSelect.value;
+                    fetch('/get_evenements_by_client/' + clientId)
+                        .then(response => response.json())
+                        .then(data => {
+                            evenementSelect.innerHTML = '';
+                            data.forEach(function (evenement) {
+                                var option = document.createElement('option');
+                                option.value = evenement.id;
+                                option.text = evenement.nom;
+                                evenementSelect.appendChild(option);
+                            });
+                            evenementSelect.dispatchEvent(new Event('change'));
+                        });
+                });
+
+                evenementSelect.addEventListener('change', function() {
+                    var evenementId = evenementSelect.value;
+                    fetch('/get_sites_by_evenement/' + evenementId)
+                        .then(response => response.json())
+                        .then(data => {
+                            siteSelect.innerHTML = '';
+                            data.forEach(function (site) {
+                                var option = document.createElement('option');
+                                option.value = site.id;
+                                option.text = site.nom;
+                                siteSelect.appendChild(option);
+                            });
+                            siteSelect.dispatchEvent(new Event('change'));
+                        });
+                });
+
+                siteSelect.addEventListener('change', function() {
+                    hallSelect.innerHTML = '';
+                    var siteId = siteSelect.value;
+                    fetch('/get_centres_by_site/' + siteId)
+                        .then(response => response.json())
+                        .then(data => {
+                            hallSelect.innerHTML = '';
+                            data.forEach(function (centre) {
+                                var option = document.createElement('option');
+                                option.value = centre.id;
+                                option.text = centre.nom;
+                                hallSelect.appendChild(option);
+                            });
+                        });
+                });
+
+                // Compteur pour générer des identifiants uniques
+                var fieldCounter = 1;
+
+                // Fonction pour ajouter un nouveau groupe de champs
+               document.getElementById('addFieldButton').addEventListener('click', function() {
+    var container = document.getElementById('dynamicFieldsContainer');
+    var newFieldset = document.createElement('div');
+    newFieldset.classList.add('photo-group', 'fieldsetcustom');
+    newFieldset.innerHTML = `
+        <label for="titrephotoaddtionnelle${fieldCounter}">Titre :</label>
+        <select id="titrephotoaddtionnelle${fieldCounter}" name="titrephotoaddtionnelle${fieldCounter}" class="form-control">
+            <option value="Benne metal">Benne metal</option>
+            <option value="Benne coton gratte">Benne coton gratte</option>
+            <option value="Benne moquette">Benne moquette</option>
+            <option value="Bac biodechet">Bac biodechet</option>
+            <option value="Bac dr">Bac dr</option>
+            <option value="Bac verre">Bac verre</option>
+            <option value="Caisse palette">Caisse palette</option>
+            <option value="Caisse palette metal">Caisse palette metal</option>
+            <option value="Caisse palette coton gratte">Caisse palette coton gratte</option>
+            <option value="Caisse palette moquette">Caisse palette moquette</option>
+            <option value="Caisse palette D3E">Caisse palette D3E</option>
+            <option value="Caisse palette dechets dangereux">Caisse palette dechets dangereux</option>
+            <option value="Compacteur lemontri">Compacteur lemontri</option>
+            <option value="Sache plastique souple">Sache plastique souple</option>
+            <option value="other">Autre</option>
+        </select><br>
+        <input type="text" id="otherTitrephotoaddtionnelle${fieldCounter}" name="otherTitrephotoaddtionnelle${fieldCounter}" class="form-control" style="display: none;" placeholder="Veuillez préciser"><br>
+        <label for="photoaddtionnelle${fieldCounter}">Photo additionnelle ${fieldCounter} :</label>
+        <input type="file" id="photoaddtionnelle${fieldCounter}" name="photoaddtionnelle${fieldCounter}[]" class="form-control" multiple><br>
+        <label for="commentairephotoaddtionnelle${fieldCounter}">Commentaire Photo additionnelle ${fieldCounter} :</label>
+        <textarea id="commentairephotoaddtionnelle${fieldCounter}" name="commentairephotoaddtionnelle${fieldCounter}" rows="4" cols="50" class="form-control"></textarea><br>
+    `;
+    container.appendChild(newFieldset);
+
+    // Ajoute un événement de changement pour afficher le champ de texte lorsque "Autre" est sélectionné
+    var selectElement = document.getElementById(`titrephotoaddtionnelle${fieldCounter}`);
+    var otherInput = document.getElementById(`otherTitrephotoaddtionnelle${fieldCounter}`);
+    selectElement.addEventListener('change', function() {
+        if (selectElement.value === 'other') {
+            otherInput.style.display = 'block';
+        } else {
+            otherInput.style.display = 'none';
+        }
+    });
+
+    fieldCounter++;
+});
+
+            });
+        </script>
+        <style>
+            .titre {
+                align-self: center;
+            }
+            .fieldsetcustom {
+                display: flex;
+                justify-content: center;
+                flex-direction: column;
+                border: 1px solid #000; /* Bordure de 2 pixels solide noire */
+                padding: 20px; /* Ajout de marge intérieure pour l'espace autour du contenu */
+                margin: 10px;
+            }
+        </style>
+    </head>
+    <form action="{{ path('handlesuiviphotocentredetri') }}" method="post" enctype="multipart/form-data">
+        <div class="form-group mb-3">
+            <label for="clientSelect" style="font-weight: 500;">Client : </label>
+            <select id="clientSelect" name="client" class="form-select" aria-label="Default select example">
+                <option value="">Sélectionner les clients</option>
+                {% for client in clients %}
+                    <option value="{{ client.id }}">{{ client.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group mb-3">
+            <label for="evenementSelect" style="font-weight: 500;">Evénement:</label>
+            <select id="evenementSelect" name="evenement" class="form-select" aria-label="Default select example">
+                <option value="">Sélectionner un événement</option>
+            </select>
+        </div>
+        <div class="form-group mb-3">
+            <label for="siteSelect" style="font-weight: 500;">Site :</label>
+            <select id="siteSelect" name="site" class="form-select" aria-label="Default select example">
+                <option value="">Sélectionner le site</option>
+            </select>
+        </div>
+
+          <div class="photo-group fieldsetcustom">
+        <input type="text" name="titrephotoglobale" value="Etat general" class="form-control" hidden="hidden"><br>
+        <label for="photoglobale">Etat general :</label>
+        <input type="file" id="photoglobale" name="photoglobale[]" class="form-control" multiple><br>
+        <label for="commentairephotoglobale">Vos commentaires :</label>
+        <textarea id="commentairephotoglobale" name="commentairephotoglobale" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titrephotobennecarton" value="Benne carton" class="form-control" hidden="hidden"><br>
+        <label for="photobennecarton">Photo benne carton :</label>
+        <input type="file" id="photobennecarton" name="photobennecarton[]" class="form-control" multiple><br>
+        <label for="commentairephotobennecarton">Commentaire Photo benne carton :</label>
+        <textarea id="commentairephotobennecarton" name="commentairephotobennecarton" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titrephotobennebois" value="Benne bois" class="form-control" hidden="hidden"><br>
+        <label for="photobennebois">Photo benne bois :</label>
+        <input type="file" id="photobennebois" name="photobennebois[]" class="form-control" multiple><br>
+        <label for="commentairephotobennebois">Commentaire Photo benne bois :</label>
+        <textarea id="commentairephotobennebois" name="commentairephotobennebois" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titrephotobennedr" value="Benne dr" class="form-control" hidden="hidden"><br>
+        <label for="photobennedr">Photo benne DR :</label>
+        <input type="file" id="photobennedr" name="photobennedr[]" class="form-control" multiple><br>
+        <label for="commentairephotobennedr">Commentaire Photo benne DR :</label>
+        <textarea id="commentairephotobennedr" name="commentairephotobennedr" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titrecompacteur" value="Compacteur" class="form-control" hidden="hidden"><br>
+        <label for="compacteur">Photo compacteur :</label>
+        <input type="file" id="compacteur" name="compacteur[]" class="form-control" multiple><br>
+        <label for="commentairecompacteur">Commentaire Photo compacteur:</label>
+        <textarea id="commentairecompacteur" name="commentairecompacteur" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titretabledetri" value="Table de tri" class="form-control" hidden="hidden"><br>
+        <label for="tabledetri">Photo table de tri :</label>
+        <input type="file" id="tabledetri" name="tabledetri[]" class="form-control" multiple><br>
+        <label for="commentairetabledetri">Commentaire Photo table de tri :</label>
+        <textarea id="commentairetabledetri" name="commentairetabledetri" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+    <div class="photo-group fieldsetcustom">
+        <input type="text" name="titremeuble" value="Meuble porte sache PET/Recyclable" class="form-control" hidden="hidden"><br>
+        <label for="meuble">Photo meuble porte sache:</label>
+        <input type="file" id="meuble" name="meuble[]" class="form-control" multiple><br>
+        <label for="commentairemeuble">Commentaire Photo meuble porte sache :</label>
+        <textarea id="commentairemeuble" name="commentairemeuble" rows="4" cols="50" class="form-control"></textarea><br>
+    </div>
+
+        <!-- Container for dynamically added fields -->
+        <div id="dynamicFieldsContainer"></div>
+
+        <!-- Button to add more fields -->
+        <button type="button" id="addFieldButton" class="btn btn-secondary">Ajouter champs</button>
+
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+{% endblock %}

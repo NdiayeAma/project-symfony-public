@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2 class="mb-4">Liste des événements</h2>
+        
+        <div class="row">
+            {% for evenement in evenements %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if evenement.logo %}
+                            <img src="{{ asset('uploads/' ~ evenement.logo.nom) }}" class="card-img-top" alt="Logo {{ evenement.nom }}" style="max-height: 200px; object-fit: contain;">
+                        {% else %}
+                            <div class="text-center p-4 bg-light">
+                                <i class="fas fa-calendar-alt fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ evenement.nom }}</h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Du {{ evenement.datedebut|date('d/m/Y') }} au {{ evenement.datefin|date('d/m/Y') }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if evenements is empty %}
+            <div class="alert alert-info">
+                Aucun événement n'est disponible pour le moment.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

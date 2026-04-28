@@ -1,0 +1,939 @@
+{# Template de test pour le drawer/formulaire unifié - NE PAS supprimer l'ancien #}
+
+<!-- Drawer Overlay -->
+<div id="formDrawer" class="drawer-overlay" style="display: none;">
+    <div class="drawer-content">
+        <div class="drawer-header">
+            <div class="drawer-header-content">
+                <h2 class="drawer-title">
+                    <span id="drawer-title">Nouveau formulaire de réemploi</span>
+                </h2>
+                <select id="language-select" class="language-selector">
+                    <option value="fr" selected>🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="pt">🇵🇹 Português</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pl">🇵🇱 Polski</option>
+                    <option value="ro">🇷🇴 Română</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                </select>
+            </div>
+            <button type="button" class="drawer-close" onclick="closeDrawer()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="drawer-body">
+            {# Stepper pour mobile #}
+            <div class="form-stepper mobile-only">
+                <div class="stepper-step active" data-step="1">
+                    <div class="stepper-circle">1</div>
+                    <span class="stepper-label">Infos</span>
+                </div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="2">
+                    <div class="stepper-circle">2</div>
+                    <span class="stepper-label">Réemploi</span>
+                </div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="3">
+                    <div class="stepper-circle">3</div>
+                    <span class="stepper-label">Détails</span>
+                </div>
+            </div>
+            
+            <form id="drawerForm" method="post" action="{{ path('app_save_formulaire_drawer') }}">
+                {# Champs cachés #}
+                <input type="hidden" name="idevenement" id="formEvenementId">
+                <input type="hidden" name="donationId" id="formDonationId">
+                
+                {# Étape 1 : Informations de base #}
+                <div class="form-step" data-step="1">
+                    <h3 class="step-title">📋 Informations de base</h3>
+                    
+                    <div class="mb-3">
+                        <label for="companyName" class="form-label" id="exhibitor-label">Exposant (raison sociale) *</label>
+                        <input type="text" id="companyName" name="companyName" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="hall" class="form-label" id="hall-label">Hall *</label>
+                        <select id="hall" name="hall" class="form-control" required>
+                            <option value="">Choisir...</option>
+                            {# Les halls seront injectés dynamiquement #}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="aisleBoothNumber" class="form-label" id="aisle-booth-label">Allée & numéro de Stand *</label>
+                        <input type="text" id="aisleBoothNumber" name="aisleBoothNumber" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="contactBuilder" class="form-label" id="contact-builder-label">Contact standiste ou décorateur sur site *</label>
+                        <input type="text" id="contactBuilder" name="contactBuilder" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" id="sensi-label">Sensibilisation effectuée ?</label>
+                        <div class="form-check">
+                            <input type="radio" id="sensiblisation_yes" name="sensiblisation" value="yes" class="form-check-input" required>
+                            <label for="sensiblisation_yes" class="form-check-label">Oui</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" id="sensiblisation_no" name="sensiblisation" value="no" class="form-check-input" required>
+                            <label for="sensiblisation_no" class="form-check-label">Non</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {% set qrCode = guideQrCode ?? 'beifF7' %}
+                        {% set qrCodeUrl = qrCode starts with 'http' ? qrCode : 'https://qrco.de/' ~ qrCode %}
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ qrCodeUrl|url_encode }}" 
+                                 alt="QR Code Guide" 
+                                 style="width: 100px; height: 100px; object-fit: contain;">
+                        <label class="form-label" id="csr-form-label" style="display: flex; align-items: center; gap: 10px;">
+                            <span>Guide de gestion des déchets téléchargé ?</span>
+                        </label>
+                        <div class="form-check">
+                            <input type="radio" id="csrFormDownloadedYes" name="csrFormDownloaded" value="yes" class="form-check-input">
+                            <label for="csrFormDownloadedYes" class="form-check-label" id="yes-label-1">Oui</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" id="csrFormDownloadedNo" name="csrFormDownloaded" value="no" class="form-check-input">
+                            <label for="csrFormDownloadedNo" class="form-check-label" id="no-label-1">Non</label>
+                        </div>
+                    </div>
+                    
+                    <div class="step-navigation">
+                        <button type="button" class="btn btn-secondary" onclick="closeDrawer()" id="cancel-button">Annuler</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)" id="next-button">Suivant →</button>
+                    </div>
+                </div>
+                
+                {# Étape 2 : Réemploi #}
+                <div class="form-step" data-step="2" style="display: none;">
+                    <h3 class="step-title" id="reemploi-title">♻️ Souhaitez-vous faire du réemploi ?</h3>
+                    
+                    <div class="mb-4">
+                        <div class="form-check mb-3">
+                            <input type="radio" id="reemploiYes" name="reemploi" value="yes" class="form-check-input" onchange="toggleReemploiSection(true)">
+                            <label for="reemploiYes" class="form-check-label" id="reemploi-yes-label">
+                                <strong id="yes-label">Oui</strong>, je souhaite faire du réemploi
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" id="reemploiNo" name="reemploi" value="no" class="form-check-input" onchange="toggleReemploiSection(false)">
+                            <label for="reemploiNo" class="form-check-label" id="reemploi-no-label">
+                                <strong id="no-label">Non</strong>, pas de réemploi
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comments" class="form-label" id="comments-label">Commentaires</label>
+                        <textarea id="comments" name="comments" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="step-navigation">
+                        <button type="button" class="btn btn-secondary" onclick="previousStep(1)">← Précédent</button>
+                        <button type="button" class="btn btn-primary" onclick="handleStep2Next()">
+                            <span id="step2NextText">Suivant →</span>
+                        </button>
+                    </div>
+                </div>
+                
+                {# Étape 3 : Détails matériaux (si réemploi = oui) #}
+                <div class="form-step" data-step="3" style="display: none;">
+                    <h3 class="step-title">🌲 Détails des matériaux</h3>
+                    
+                    {% include '_partials/materiaux_form.html.twig' %}
+                    
+                    <div class="step-navigation">
+                        <button type="button" class="btn btn-secondary" onclick="previousStep(2)" id="previous-button">← Précédent</button>
+                        <button type="submit" class="btn btn-success" id="submit-button">✅ Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Drawer Overlay */
+.drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.drawer-overlay.active {
+    opacity: 1;
+}
+
+/* Drawer Content */
+.drawer-content {
+    position: fixed;
+    right: -600px;
+    top: 0;
+    bottom: 0;
+    width: 600px;
+    max-width: 100%;
+    background: white;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.drawer-overlay.active .drawer-content {
+    right: 0;
+}
+
+/* Drawer Header */
+.drawer-header {
+    padding: 20px 25px;
+    border-bottom: 2px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.drawer-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+}
+
+.drawer-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+.drawer-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* Drawer Body */
+.drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 25px;
+}
+
+/* Stepper (mobile only) */
+.form-stepper {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 15px;
+}
+
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.stepper-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+}
+
+.stepper-step.active .stepper-circle {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    transform: scale(1.15);
+}
+
+.stepper-step.completed .stepper-circle {
+    background: #4CAF50;
+    color: white;
+}
+
+.stepper-label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+}
+
+.stepper-step.active .stepper-label {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.stepper-line {
+    flex: 1;
+    height: 2px;
+    background: #e0e0e0;
+    margin: 0 10px;
+    align-self: flex-start;
+    margin-top: 20px;
+}
+
+/* Form Steps */
+.form-step {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.step-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.step-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.step-navigation .btn {
+    flex: 1;
+    padding: 12px 20px;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .drawer-content {
+        width: 100vw;
+        right: -100vw;
+    }
+    
+    .form-stepper.mobile-only {
+        display: flex;
+    }
+    
+    .stepper-circle {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+    
+    .stepper-label {
+        font-size: 10px;
+    }
+    
+    .drawer-header {
+        padding: 15px 20px;
+    }
+    
+    .drawer-title {
+        font-size: 18px;
+    }
+    
+    .drawer-body {
+        padding: 20px;
+    }
+    
+    .step-navigation {
+        flex-direction: column;
+    }
+    
+    .step-navigation .btn {
+        width: 100%;
+    }
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-label {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+/* Sélecteur de langue */
+.drawer-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.language-selector {
+    padding: 8px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    max-width: 200px;
+}
+
+.language-selector:hover {
+    border-color: #667eea;
+}
+
+.language-selector:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+@media (max-width: 768px) {
+    .language-selector {
+        max-width: 100%;
+        font-size: 13px;
+    }
+}
+</style>
+
+<script>
+let currentStep = 1;
+let reemploiChoice = null;
+
+// Système de traduction multilingue
+const translations = {
+    fr: {
+        "drawer-title": "Nouveau formulaire de réemploi",
+        "exhibitor-label": "Exposant (raison sociale) *",
+        "hall-label": "Hall *",
+        "aisle-booth-label": "Allée & numéro de Stand *",
+        "contact-builder-label": "Contact standiste ou décorateur sur site *",
+        "sensi-label": "Sensibilisation effectuée ?",
+        "csr-form-label": "Guide de gestion des déchets téléchargé ?",
+        "reemploi-title": "♻️ Souhaitez-vous faire du réemploi ?",
+        "reemploi-yes-label": "je souhaite faire du réemploi",
+        "reemploi-no-label": "pas de réemploi",
+        "materiaux-label": "Quels matériaux envisagez-vous de réemployer ?",
+        "comments-label": "Commentaires",
+        "yes-label": "Oui",
+        "no-label": "Non",
+        "yes-label-1": "Oui",
+        "no-label-1": "Non",
+        "cancel-button": "Annuler",
+        "next-button": "Suivant →",
+        "submit-button": "Enregistrer"
+    },
+    en: {
+        "drawer-title": "New reuse form",
+        "exhibitor-label": "Exhibitor (company name) *",
+        "hall-label": "Hall *",
+        "aisle-booth-label": "Aisle & booth number *",
+        "contact-builder-label": "Contact booth builder on site *",
+        "sensi-label": "Awareness carried out?",
+        "csr-form-label": "Waste Management Guide downloaded?",
+        "reemploi-title": "♻️ Would you like to reuse materials?",
+        "reemploi-yes-label": "I wish to reuse materials",
+        "reemploi-no-label": "no reuse",
+        "materiaux-label": "What materials do you plan to reuse?",
+        "comments-label": "Comments",
+        "yes-label": "Yes",
+        "no-label": "No",
+        "yes-label-1": "Yes",
+        "no-label-1": "No",
+        "cancel-button": "Cancel",
+        "next-button": "Next →",
+        "submit-button": "Save"
+    },
+    es: {
+        "drawer-title": "Nuevo formulario de reutilización",
+        "exhibitor-label": "Expositor (nombre de la empresa) *",
+        "hall-label": "Pabellón *",
+        "aisle-booth-label": "Número de pasillo y stand *",
+        "contact-builder-label": "Contacto con el constructor del stand en el sitio *",
+        "sensi-label": "¿Sensibilización realizada?",
+        "csr-form-label": "¿Guía de Gestión de Residuos descargada?",
+        "reemploi-title": "♻️ ¿Desea reutilizar materiales?",
+        "reemploi-yes-label": "deseo reutilizar materiales",
+        "reemploi-no-label": "sin reutilización",
+        "materiaux-label": "¿Qué materiales planea reutilizar?",
+        "comments-label": "Comentarios",
+        "yes-label": "Sí",
+        "no-label": "No",
+        "yes-label-1": "Sí",
+        "no-label-1": "No",
+        "cancel-button": "Cancelar",
+        "next-button": "Siguiente →",
+        "submit-button": "Guardar"
+    },
+    pt: {
+        "drawer-title": "Novo formulário de reutilização",
+        "exhibitor-label": "Expositor (nome da empresa) *",
+        "hall-label": "Pavilhão *",
+        "aisle-booth-label": "Número do corredor e estande *",
+        "contact-builder-label": "Contato com o construtor do estande no local *",
+        "sensi-label": "Sensibilização realizada?",
+        "csr-form-label": "Guia de Gestão de Resíduos baixado?",
+        "reemploi-title": "♻️ Você planeja reutilizar materiais?",
+        "reemploi-yes-label": "eu desejo reutilizar materiais",
+        "reemploi-no-label": "sem reutilização",
+        "materiaux-label": "Quais materiais você planeja reutilizar?",
+        "comments-label": "Comentários",
+        "yes-label": "Sim",
+        "no-label": "Não",
+        "yes-label-1": "Sim",
+        "no-label-1": "Não",
+        "cancel-button": "Cancelar",
+        "next-button": "Próximo →",
+        "submit-button": "Salvar"
+    },
+    ar: {
+        "drawer-title": "نموذج إعادة الاستخدام الجديد",
+        "exhibitor-label": "العارض (اسم الشركة) *",
+        "hall-label": "القاعة *",
+        "aisle-booth-label": "رقم الممر والكشك *",
+        "contact-builder-label": "اتصل ببناء الكشك في الموقع *",
+        "sensi-label": "هل تم التوعية؟",
+        "csr-form-label": "هل تم تنزيل دليل إدارة النفايات؟",
+        "reemploi-title": "♻️ هل ترغب في إعادة استخدام المواد؟",
+        "reemploi-yes-label": "أرغب في إعادة استخدام المواد",
+        "reemploi-no-label": "بدون إعادة استخدام",
+        "materiaux-label": "ما المواد التي ترغب في إعادة استخدامها؟",
+        "comments-label": "تعليقات",
+        "yes-label": "نعم",
+        "no-label": "لا",
+        "yes-label-1": "نعم",
+        "no-label-1": "لا",
+        "cancel-button": "إلغاء",
+        "next-button": "التالي →",
+        "submit-button": "حفظ"
+    },
+    zh: {
+        "drawer-title": "新的再利用表格",
+        "exhibitor-label": "参展商（公司名称）*",
+        "hall-label": "展厅 *",
+        "aisle-booth-label": "过道及展位号 *",
+        "contact-builder-label": "现场展位搭建者联系人 *",
+        "sensi-label": "是否已进行宣传？",
+        "csr-form-label": "是否已下载废物管理指南？",
+        "reemploi-title": "♻️ 您计划再利用材料吗？",
+        "reemploi-yes-label": "我希望再利用材料",
+        "reemploi-no-label": "不再利用",
+        "materiaux-label": "您计划再利用哪些材料？",
+        "comments-label": "评论",
+        "yes-label": "是",
+        "no-label": "否",
+        "yes-label-1": "是",
+        "no-label-1": "否",
+        "cancel-button": "取消",
+        "next-button": "下一步 →",
+        "submit-button": "保存"
+    },
+    de: {
+        "drawer-title": "Neues Wiederverwendungsformular",
+        "exhibitor-label": "Aussteller (Firmenname) *",
+        "hall-label": "Halle *",
+        "aisle-booth-label": "Gang- & Standnummer *",
+        "contact-builder-label": "Kontaktperson für Standbauer vor Ort *",
+        "sensi-label": "Sensibilisierung durchgeführt?",
+        "csr-form-label": "Abfallwirtschaftsleitfaden heruntergeladen?",
+        "reemploi-title": "♻️ Möchten Sie Materialien wiederverwenden?",
+        "reemploi-yes-label": "Ich möchte Materialien wiederverwenden",
+        "reemploi-no-label": "keine Wiederverwendung",
+        "materiaux-label": "Welche Materialien möchten Sie wiederverwenden?",
+        "comments-label": "Kommentare",
+        "yes-label": "Ja",
+        "no-label": "Nein",
+        "yes-label-1": "Ja",
+        "no-label-1": "Nein",
+        "cancel-button": "Abbrechen",
+        "next-button": "Weiter →",
+        "submit-button": "Speichern"
+    },
+    it: {
+        "drawer-title": "Nuovo modulo di riutilizzo",
+        "exhibitor-label": "Espositore (nome dell'azienda) *",
+        "hall-label": "Padiglione *",
+        "aisle-booth-label": "Numero del corridoio e dello stand *",
+        "contact-builder-label": "Contatto con il costruttore dello stand in loco *",
+        "sensi-label": "Sensibilizzazione effettuata?",
+        "csr-form-label": "Guida alla Gestione dei Rifiuti scaricata?",
+        "reemploi-title": "♻️ Vuoi riutilizzare materiali?",
+        "reemploi-yes-label": "voglio riutilizzare materiali",
+        "reemploi-no-label": "nessun riutilizzo",
+        "materiaux-label": "Quali materiali vuoi riutilizzare?",
+        "comments-label": "Commenti",
+        "yes-label": "Sì",
+        "no-label": "No",
+        "yes-label-1": "Sì",
+        "no-label-1": "No",
+        "cancel-button": "Annulla",
+        "next-button": "Avanti →",
+        "submit-button": "Salva"
+    },
+    pl: {
+        "drawer-title": "Nowy formularz ponownego wykorzystania",
+        "exhibitor-label": "Wystawca (nazwa firmy) *",
+        "hall-label": "Hala *",
+        "aisle-booth-label": "Numer alejki i stoiska *",
+        "contact-builder-label": "Kontakt na miejscu budowy stoiska *",
+        "sensi-label": "Czy przeprowadzono uświadomienie?",
+        "csr-form-label": "Czy pobrano przewodnik zarządzania odpadami?",
+        "reemploi-title": "♻️ Czy planujesz ponownie wykorzystać materiały?",
+        "reemploi-yes-label": "chcę ponownie wykorzystać materiały",
+        "reemploi-no-label": "bez ponownego wykorzystania",
+        "materiaux-label": "Jakie materiały chcesz ponownie wykorzystać?",
+        "comments-label": "Komentarze",
+        "yes-label": "Tak",
+        "no-label": "Nie",
+        "yes-label-1": "Tak",
+        "no-label-1": "Nie",
+        "cancel-button": "Anuluj",
+        "next-button": "Dalej →",
+        "submit-button": "Zapisz"
+    },
+    ro: {
+        "drawer-title": "Formular nou de reutilizare",
+        "exhibitor-label": "Expozant (numele companiei) *",
+        "hall-label": "Sala *",
+        "aisle-booth-label": "Număr culoar și stand *",
+        "contact-builder-label": "Contact constructor stand la fața locului *",
+        "sensi-label": "Sensibilizare efectuată?",
+        "csr-form-label": "Ghidul de Gestionare a Deșeurilor descărcat?",
+        "reemploi-title": "♻️ Doriți să reutilizați materiale?",
+        "reemploi-yes-label": "doresc să reutilizez materiale",
+        "reemploi-no-label": "fără reutilizare",
+        "materiaux-label": "Ce materiale doriți să reutilizați?",
+        "comments-label": "Comentarii",
+        "yes-label": "Da",
+        "no-label": "Nu",
+        "yes-label-1": "Da",
+        "no-label-1": "Nu",
+        "cancel-button": "Anulați",
+        "next-button": "Următorul →",
+        "submit-button": "Salvați"
+    },
+    tr: {
+        "drawer-title": "Yeni yeniden kullanım formu",
+        "exhibitor-label": "Katılımcı (şirket adı) *",
+        "hall-label": "Salon *",
+        "aisle-booth-label": "Koridor ve stand numarası *",
+        "contact-builder-label": "Yerinde stand kurucusuyla iletişim *",
+        "sensi-label": "Farkındalık yapıldı mı?",
+        "csr-form-label": "Atık Yönetimi Kılavuzu indirildi mi?",
+        "reemploi-title": "♻️ Yeniden kullanım için malzeme bağışında bulunmayı planlıyor musunuz?",
+        "reemploi-yes-label": "malzemeleri yeniden kullanmak istiyorum",
+        "reemploi-no-label": "yeniden kullanım yok",
+        "materiaux-label": "Yeniden kullanım için hangi tür malzemeler kullanmak istersiniz?",
+        "comments-label": "Yorumlar",
+        "yes-label": "Evet",
+        "no-label": "Hayır",
+        "yes-label-1": "Evet",
+        "no-label-1": "Hayır",
+        "cancel-button": "İptal",
+        "next-button": "Sonraki →",
+        "submit-button": "Kaydet"
+    }
+};
+
+function changeLanguage(lang) {
+    const trans = translations[lang];
+    if (!trans) return;
+    
+    // Parcourir toutes les traductions et les appliquer
+    Object.keys(trans).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.textContent = trans[key];
+        }
+    });
+}
+
+// Initialiser le sélecteur de langue
+document.addEventListener('DOMContentLoaded', function() {
+    const languageSelect = document.getElementById('language-select');
+    if (languageSelect) {
+        languageSelect.addEventListener('change', function(event) {
+            changeLanguage(event.target.value);
+        });
+    }
+    
+    // Initialiser les halls si disponibles
+    if (typeof hallsJson !== 'undefined' && hallsJson) {
+        initHalls();
+    }
+});
+
+// Fonction pour initialiser le select des halls
+function initHalls() {
+    const hallSelect = document.getElementById('hall');
+    if (!hallSelect) return;
+    
+    // Vider le select
+    hallSelect.innerHTML = '<option value="">Choisir...</option>';
+    
+    // Ajouter les halls depuis hallsJson (passé depuis le contrôleur)
+    if (typeof hallsJson !== 'undefined' && Array.isArray(hallsJson)) {
+        hallsJson.forEach(function(hall) {
+            const option = document.createElement('option');
+            option.value = hall.id;
+            option.textContent = hall.nom;
+            hallSelect.appendChild(option);
+        });
+    }
+}
+
+function openDrawer(exposantData = null) {
+    const drawer = document.getElementById('formDrawer');
+    drawer.classList.add('active');
+    drawer.style.display = 'block';
+    
+    // Réinitialiser les halls à chaque ouverture
+    if (typeof initHalls === 'function') {
+        initHalls();
+    }
+    
+    // Pré-remplir si données existantes
+    if (exposantData) {
+        // Informations de base - les données viennent maintenant de stand->getNom() et stand->getNumero()
+        // Si pas de stand, les valeurs seront vides (permet de créer un nouveau stand)
+        const companyName = (exposantData.nom && exposantData.nom !== 'Non assigné') ? exposantData.nom : '';
+        const standNumber = (exposantData.stand && exposantData.stand !== 'N/A') ? exposantData.stand : '';
+        
+        document.getElementById('companyName').value = companyName;
+        document.getElementById('aisleBoothNumber').value = standNumber;
+        document.getElementById('contactBuilder').value = exposantData.contactBuilder || '';
+        document.getElementById('formDonationId').value = exposantData.id || '';
+        
+        // Sélectionner le hall si disponible (avec un délai pour laisser les options se charger)
+        // Le hallId vient maintenant de Hallentity->getId() ou stand->getHallstand()->getId()
+        setTimeout(() => {
+            const hallSelect = document.getElementById('hall');
+            if (hallSelect && exposantData.hallId) {
+                hallSelect.value = exposantData.hallId;
+            }
+        }, 150);
+        
+        // Booléens - Sensibilisation
+        if (exposantData.sensibilisation) {
+            document.getElementById('sensiblisation_yes').checked = true;
+        } else {
+            document.getElementById('sensiblisation_no').checked = true;
+        }
+        
+        // Booléens - CSR Form Downloaded
+        if (exposantData.csrFormDownloaded) {
+            document.getElementById('csrFormDownloadedYes').checked = true;
+        } else {
+            document.getElementById('csrFormDownloadedNo').checked = true;
+        }
+        
+        // Booléens - Réemploi
+        if (exposantData.reemploi) {
+            document.getElementById('reemploiYes').checked = true;
+            toggleReemploiSection(true);
+        } else {
+            document.getElementById('reemploiNo').checked = true;
+            toggleReemploiSection(false);
+        }
+        
+        // Commentaires
+        if (exposantData.comments) {
+            document.getElementById('comments').value = exposantData.comments;
+        }
+        
+        // Pré-remplir les données de FicheReemploi si disponibles
+        if (exposantData.ficheReemploi) {
+            const fiche = exposantData.ficheReemploi;
+            
+            // Bois
+            if (fiche.typeBois) fiche.typeBois.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[bois][type][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            if (fiche.formatBois) fiche.formatBois.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[bois][format][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            if (fiche.volumeBois) fiche.volumeBois.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[bois][volume][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            if (fiche.poidsBois) fiche.poidsBois.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[bois][poids][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            
+            // Matériaux
+            if (fiche.typeMateriaux) fiche.typeMateriaux.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[materiaux][type][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            if (fiche.formatMateriaux) fiche.formatMateriaux.forEach((val, i) => {
+                const el = document.querySelector(`input[name="materiaux[materiaux][format][]"]:nth-of-type(${i+1})`);
+                if (el) el.value = val;
+            });
+            
+            // Confirmation et réception
+            if (fiche.confirmation) {
+                const confirmEl = document.querySelector('input[name="confirmation"][value="1"]');
+                if (confirmEl) confirmEl.checked = true;
+            }
+            if (fiche.reception) {
+                const recepEl = document.querySelector('input[name="reception"][value="1"]');
+                if (recepEl) recepEl.checked = true;
+            }
+        }
+        
+        // Titre du drawer
+        document.getElementById('drawer-title').textContent = 'Modifier l\'exposant';
+    } else {
+        // Nouveau formulaire
+        document.getElementById('drawer-title').textContent = 'Nouveau formulaire de réemploi';
+        resetForm();
+    }
+    
+    // Injecter l'ID événement (depuis la variable globale)
+    if (typeof evenementId !== 'undefined') {
+        document.getElementById('formEvenementId').value = evenementId;
+    }
+    
+    // Reset au step 1
+    showStep(1);
+}
+
+function closeDrawer() {
+    const drawer = document.getElementById('formDrawer');
+    drawer.classList.remove('active');
+    setTimeout(() => {
+        drawer.style.display = 'none';
+        resetForm();
+    }, 300);
+}
+
+function showStep(step) {
+    // Masquer tous les steps
+    document.querySelectorAll('.form-step').forEach(s => s.style.display = 'none');
+    
+    // Afficher le step demandé
+    const stepElement = document.querySelector(`.form-step[data-step="${step}"]`);
+    if (stepElement) {
+        stepElement.style.display = 'block';
+    }
+    
+    // Mettre à jour le stepper
+    document.querySelectorAll('.stepper-step').forEach((s, index) => {
+        s.classList.remove('active', 'completed');
+        const stepNum = index + 1;
+        if (stepNum < step) {
+            s.classList.add('completed');
+        } else if (stepNum === step) {
+            s.classList.add('active');
+        }
+    });
+    
+    currentStep = step;
+}
+
+function nextStep(step) {
+    showStep(step);
+}
+
+function previousStep(step) {
+    showStep(step);
+}
+
+function handleStep2Next() {
+    reemploiChoice = document.querySelector('input[name="reemploi"]:checked')?.value;
+    
+    if (reemploiChoice === 'yes') {
+        // Passer à l'étape 3 (détails matériaux)
+        showStep(3);
+    } else {
+        // Soumettre directement le formulaire
+        document.getElementById('drawerForm').submit();
+    }
+}
+
+function toggleReemploiSection(show) {
+    const nextButton = document.getElementById('step2NextText');
+    
+    if (show) {
+        nextButton.textContent = 'Suivant →';
+    } else {
+        nextButton.textContent = '✅ Enregistrer';
+    }
+}
+
+function resetForm() {
+    document.getElementById('drawerForm').reset();
+    currentStep = 1;
+    reemploiChoice = null;
+}
+
+// Fermer drawer en cliquant sur l'overlay
+document.addEventListener('click', function(e) {
+    const drawer = document.getElementById('formDrawer');
+    if (e.target === drawer) {
+        closeDrawer();
+    }
+});
+</script>
+

@@ -1,0 +1,12 @@
+{# templates/admin/fields/statut_reservation.html.twig #}
+{% if field.value == 'En cours' %}
+    <span class="text-warning">{{ field.value }}</span>
+{% elseif field.value == 'Approuvé' %}
+    <span class="text-success">{{ field.value }}</span>
+{% elseif field.value == 'Refusé' %}
+    <span class="text-danger">{{ field.value }}</span>
+{% elseif field.value == 'Collecté' %}
+    <span  style="color: #0b5ed7">{{ field.value }}</span>
+{% else %}
+    <span>{{ field.value }}</span>
+{% endif %}

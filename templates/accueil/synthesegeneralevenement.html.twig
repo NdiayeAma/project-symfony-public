@@ -1,0 +1,208 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <head>
+        <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                // Sélectionnez les éléments du formulaire
+                var clientSelect = document.getElementById('clientSelect');
+                var siteSelect = document.getElementById('siteSelect');
+                var hallSelect = document.getElementById('hallSelect');
+                var evenementSelect = document.getElementById('evenementSelect');
+
+
+
+                clientSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du client sélectionné
+                    var clientId = clientSelect.value;
+
+                    fetch('/get_evenements_by_client/' + clientId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des sites
+                            evenementSelect.innerHTML = '';
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les événements';
+                            evenementSelect.appendChild(option);
+                            // Ajoutez les nouvelles options du menu déroulant des sites
+                            data.forEach(function (evenement) {
+                                var option = document.createElement('option');
+                                option.value = evenement.id;
+                                option.text = evenement.nom;
+                                evenementSelect.appendChild(option);
+                            });
+
+                            // Une fois les sites chargés, déclenchez manuellement l'événement "change" pour mettre à jour les halls
+                            evenementSelect.dispatchEvent(new Event('change'));
+                        });
+
+                });
+                evenementSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du client sélectionné
+                    var evenementId = evenementSelect.value;
+
+
+
+                    fetch('/get_sites_by_evenement/' + evenementId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des sites
+                            siteSelect.innerHTML = '';
+
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les sites';
+                            siteSelect.appendChild(option);
+
+                            // Ajoutez les nouvelles options du menu déroulant des sites
+                            data.forEach(function (site) {
+                                var option = document.createElement('option');
+                                option.value = site.id;
+                                option.text = site.nom;
+                                siteSelect.appendChild(option);
+                            });
+
+                            // Une fois les sites chargés, déclenchez manuellement l'événement "change" pour mettre à jour les halls
+                            siteSelect.dispatchEvent(new Event('change'));
+                        });
+
+                });
+
+                // Écoutez les changements dans le menu déroulant du site
+                siteSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du site sélectionné
+                    hallSelect.innerHTML = '';
+                    var siteId = siteSelect.value;
+
+
+                    // Envoyez une requête AJAX pour récupérer les halls correspondants au site
+                    fetch('/get_halls_by_site/' + siteId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des halls
+                            hallSelect.innerHTML = '';
+
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les halls';
+                            hallSelect.appendChild(option);
+
+
+                            // Ajoutez les nouvelles options du menu déroulant des halls
+                            data.forEach(function (hall) {
+                                var option = document.createElement('option');
+                                option.value = hall.id;
+                                option.text = hall.nom;
+                                hallSelect.appendChild(option);
+                            });
+
+                        });
+
+                });
+
+
+            });
+
+        </script>
+          <style>
+            .card-img-top {
+                width: 60px; /* Définissez la largeur souhaitée */
+                height: 60px; /* Définissez la hauteur souhaitée */
+            }
+            .limit-height {
+    max-height: 300px; /* ou toute autre valeur en pixels ou en pourcentage */
+    overflow: auto; /* si vous voulez ajouter une barre de défilement si le contenu dépasse */
+}
+        </style>
+        
+    </head>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+        {% for row in cumul_poids %}
+
+
+            <div class=" limit-height">
+                <div class="card ">
+                     <div class="position-relative">
+                        <div class="position-absolute top-0 end-0 p-2">
+                    {% if row.matiere == 'Carton' %}
+                        <img src="{{ asset('images/boite-de-livraison.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Plastique souple' %}
+                        <img src="{{ asset('images/poubelle.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Bois' %}
+                        <img src="{{ asset('images/journaux.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'PET' %}
+                        <img src="{{ asset('images/equipement.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Canettes' %}
+                        <img src="{{ asset('images/canette-de-soda.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Verre' %}
+                        <img src="{{ asset('images/verre-deau.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Moquette' %}
+                        <img src="{{ asset('images/tapis.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'DR' %}
+                        <img src="{{ asset('images/dechetrecyclable.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Biodechet' %}
+                        <img src="{{ asset('images/equipement.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'D3EDEEE' %}
+                        <img src="{{ asset('images/entrepot.jpg') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Déchets dangereux' %}
+                        <img src="{{ asset('images/matieres-dangereuses.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Catalogues et journaux' %}
+                        <img src="{{ asset('images/nouvelles.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Déchets médicaux' %}
+                        <img src="{{ asset('images/dechetsmedicaux.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Huiles usagées' %}
+                        <img src="{{ asset('images/huile-pour-bebe.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Bâche' %}
+                        <img src="{{ asset('images/bache.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% elseif row.matiere == 'Mobilier' %}
+                        <img src="{{ asset('images/tiroir.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% else %}
+                        <img src="{{ asset('images/equipement.png') }}"  class="card-img-top"
+                             alt="Hollywood Sign on The Hill" />
+                    {% endif %}
+
+                      </div>
+                      </div>
+
+                  
+                    <div class="card-body">
+                        <h5 class="card-title">{{ row.matiere }}</h5>
+                        <p class="card-text" >
+                            ------ {{ row.poids_total}} KG -------
+                            <br>
+                            - Avec {{ row.bacsortis }} <strong>contenants(s)</strong> sorti(s) : {{ row.poids_totalbac }} KG
+                            <br>
+                            - Et {{ row.bennessorties }} <strong>benne(s)</strong>  sortie(s) dont {{ row.bennepese }} pesée(s)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        {% endfor %}
+    </div>
+    {% if cumul_poids is empty %}
+        Aucune donnée pour le moment
+    {% endif %}
+
+
+
+{% endblock %}

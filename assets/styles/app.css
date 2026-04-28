@@ -1,0 +1,20 @@
+body {
+    background-color: #f7f7f7;
+}
+
+.logo-light,
+.logo-dark {
+    max-height: 65px;
+}
+
+.logo-dark {
+    display: none;
+}
+
+body.ea-dark .logo-dark {
+    display: inline-block;
+}
+
+body.ea-dark .logo-light {
+    display: none;
+}

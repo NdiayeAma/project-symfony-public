@@ -1,0 +1,22 @@
+Bonjour {{ contactName }},
+
+Votre réservation a bien été prise en compte.
+
+Prestations logistiques :
+{% if prestations is not empty %}
+- {{ prestations|join("\n- ") }}
+{% else %}
+- Aucune prestation sélectionnée
+{% endif %}
+
+Détail :
+{% for r in reservations %}
+• {{ r.inventaire.designation }} ({{ r.inventaire.materiaux }}) — Qté : {{ r.quantiteReservee }}
+{% endfor %}
+
+Suivi de votre réservation :
+{{ ctaUrl }}
+
+Besoin d’aide ? contact@bereup.com
+
+— L’équipe RE’UP

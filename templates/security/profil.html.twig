@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - RE'UP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .ea-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            z-index: 1000;
+        }
+
+        .ea-user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ea-user-menu__name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+
+        .ea-user-menu__name svg {
+            margin-right: 6px;
+        }
+
+        .ea-user-menu__dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            min-width: 150px;
+            display: none;
+            flex-direction: column;
+            padding: 8px 0;
+            z-index: 1100;
+        }
+
+        .ea-user-menu__dropdown a {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #d00;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .ea-user-menu__dropdown a:hover {
+            background-color: #f8d7da;
+            color: #a00;
+        }
+
+        .main-content {
+            margin-top: 60px;
+            padding: 20px;
+        }
+
+        .profile-avatar img {
+            border: 3px solid #007bff;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .card-header {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+        }
+
+        .badge {
+            font-size: 0.75em;
+        }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 0.375rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="ea-header">
+        <div class="ea-user-menu" id="userMenuToggle" tabindex="0">
+            <span class="ea-user-menu__name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                </svg>
+                Mon compte ▼
+            </span>
+            <div class="ea-user-menu__dropdown" id="userMenuDropdown">
+                <a href="{{ path('app_profil') }}">Mon profil</a>
+                <a href="{{ path('app_mes_reservations') }}">Mes commandes</a>
+                <a href="/logout">Déconnexion</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="container mt-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h3 class="mb-0">
+                                <i class="bi bi-person-circle me-2"></i>
+                                Mon Profil
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="profile-avatar mb-3">
+                                        {% if user.photo %}
+                                            <img src="{{ asset('uploads/' ~ user.photo) }}" alt="Photo de profil" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                                        {% else %}
+                                            <i class="bi bi-person-circle" style="font-size: 100px; color: #6c757d;"></i>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-muted">{{ user.filiere.emailContact ?? 'Email non renseigné' }}</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="mt-4">
+                                        <h5 class="mb-3">Statistiques</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="card bg-light">
+                                                    <div class="card-body text-center">
+                                                        <h4 class="text-primary">{{ user.filiere ? user.filiere.reservations|length : 0 }}</h4>
+                                                        <p class="mb-0">Réservations</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="card bg-light">
+                                                    <div class="card-body text-center">
+                                                        <h4 class="text-success">{{ user.panier ? user.panier.elements|length : 0 }}</h4>
+                                                        <p class="mb-0">Articles en panier</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if user.filiere %}
+                                    <h5 class="mb-3 mt-4">Informations de la filière</h5>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Nom de la structure :</strong></td>
+                                            <td>{{ user.filiere.nomStructure }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Type de structure :</strong></td>
+                                            <td>{{ user.filiere.typeStructure }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Types de projet :</strong></td>
+                                            <td>{{ user.filiere.typesProjet }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Volume véhicule :</strong></td>
+                                            <td>{{ user.filiere.volumeVehicule }} m³</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Manutention :</strong></td>
+                                            <td>
+                                                {% if user.filiere.manutention %}
+                                                    <span class="badge bg-success">Oui</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Non</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Adresse de la structure :</strong></td>
+                                            <td>{{ user.filiere.adresse }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nom du contact :</strong></td>
+                                            <td>{{ user.filiere.nomContact }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email du contact :</strong></td>
+                                            <td>{{ user.filiere.emailContact }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Téléphone du contact :</strong></td>
+                                            <td>{{ user.filiere.telephoneContact }}</td>
+                                        </tr>
+                                        {% if user.filiere.siteWeb %}
+                                        <tr>
+                                            <td><strong>Site web :</strong></td>
+                                            <td><a href="{{ user.filiere.siteWeb }}" target="_blank">{{ user.filiere.siteWeb }}</a></td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if user.filiere.linkedin %}
+                                        <tr>
+                                            <td><strong>LinkedIn :</strong></td>
+                                            <td><a href="{{ user.filiere.linkedin }}" target="_blank">{{ user.filiere.linkedin }}</a></td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if user.filiere.ressources %}
+                                        <tr>
+                                            <td><strong>Ressources :</strong></td>
+                                            <td>
+                                                {% for ressource in user.filiere.ressources %}
+                                                    <span class="badge bg-info me-1">{{ ressource }}</span>
+                                                {% endfor %}
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if user.filiere.details %}
+                                        <tr>
+                                            <td><strong>Détails :</strong></td>
+                                            <td>{{ user.filiere.details }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if user.filiere.validation %}
+                                        <tr>
+                                            <td><strong>Statut de validation :</strong></td>
+                                            <td>
+                                                {% if user.filiere.validation == 'validé' %}
+                                                    <span class="badge bg-success">Validé</span>
+                                                {% elseif user.filiere.validation == 'en_attente' %}
+                                                    <span class="badge bg-warning">En attente</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">{{ user.filiere.validation }}</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                    </table>
+                                    {% endif %}
+                                    
+                                    {% if user.autres %}
+                                    <h5 class="mb-3 mt-4">Informations supplémentaires</h5>
+                                    <div class="alert alert-info">
+                                        <strong>Autres informations :</strong><br>
+                                        {{ user.autres }}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if user.filiere and user.filiere.reservations|length > 0 %}
+                                    <div class="mt-4">
+                                        <h5 class="mb-3">Réservations récentes</h5>
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Matériau</th>
+                                                        <th>Quantité</th>
+                                                        <th>Statut</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for reservation in user.filiere.reservations|slice(0, 5) %}
+                                                    <tr>
+                                                        <td>{{ reservation.dateDebut|date('d/m/Y') }}</td>
+                                                        <td>{{ reservation.inventaire ? (reservation.inventaire.designation ?? reservation.inventaire.materiaux ?? 'N/A') : 'N/A' }}</td>
+                                                        <td>{{ reservation.quantiteReservee }}</td>
+                                                        <td>
+                                                            {% if reservation.statut == 'validé' %}
+                                                                <span class="badge bg-success">Validé</span>
+                                                            {% elseif reservation.statut == 'en_attente' %}
+                                                                <span class="badge bg-warning">En attente</span>
+                                                            {% elseif reservation.statut == 'refusé' %}
+                                                                <span class="badge bg-danger">Refusé</span>
+                                                            {% else %}
+                                                                <span class="badge bg-secondary">{{ reservation.statut ?? 'N/A' }}</span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% if user.filiere.reservations|length > 5 %}
+                                        <div class="text-center mt-3">
+                                            <small class="text-muted">Affichage des 5 dernières réservations sur {{ user.filiere.reservations|length }} au total</small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mt-4 text-center">
+                                        <a href="{{ path('app_mes_reservations') }}" class="btn btn-primary me-2">
+                                            <i class="bi bi-list-ul me-1"></i>
+                                            Mes commandes
+                                        </a>
+                                        <a href="{{ path('app_filiere_panier') }}" class="btn btn-outline-primary me-2">
+                                            <i class="bi bi-cart3 me-1"></i>
+                                            Mon panier
+                                        </a>
+                                        <a href="{{ path('app_accueil') }}" class="btn btn-outline-secondary">
+                                            <i class="bi bi-house me-1"></i>
+                                            Retour à l'accueil
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Gestion du menu utilisateur
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuToggle = document.getElementById('userMenuToggle');
+            const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+            userMenuToggle.addEventListener('click', function() {
+                userMenuDropdown.style.display = userMenuDropdown.style.display === 'none' ? 'flex' : 'none';
+            });
+
+            // Fermer le menu en cliquant ailleurs
+            document.addEventListener('click', function(event) {
+                if (!userMenuToggle.contains(event.target)) {
+                    userMenuDropdown.style.display = 'none';
+                }
+            });
+
+            // Fermer le menu avec la touche Escape
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    userMenuDropdown.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

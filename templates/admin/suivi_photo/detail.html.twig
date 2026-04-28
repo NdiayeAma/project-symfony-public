@@ -1,0 +1,107 @@
+{% extends '@EasyAdmin/crud/detail.html.twig' %}
+
+{% block main %}
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Informations du suivi
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h5 class="text-muted mb-3">Événement</h5>
+                                    <p class="lead">{{ entity.instance.evenement.nom }}</p>
+                                </div>
+                                <div class="mb-4">
+                                    <h5 class="text-muted mb-3">Type de Localisation</h5>
+                                    <p class="lead">{{ entity.instance.typeLocalisation.value }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h5 class="text-muted mb-3">Localisation</h5>
+                                    <p class="lead">{{ entity.instance.localisation }}</p>
+                                </div>
+                                <div class="mb-4">
+                                    <h5 class="text-muted mb-3">Date de Création</h5>
+                                    <p class="lead">{{ entity.instance.dateCreation|date('d/m/Y') }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if entity.instance.commentaire %}
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="text-muted mb-3">Commentaire</h5>
+                                    <div class="p-3 bg-light rounded">
+                                        {{ entity.instance.commentaire|nl2br }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if entity.instance.photos|length > 0 %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-images me-2"></i>
+                                Photos ({{ entity.instance.photos|length }})
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for photo in entity.instance.photos %}
+                                    <div class="col-md-4 col-lg-3 mb-4">
+                                        <div class="card h-100">
+                                            <img src="{{ asset('uploads/' ~ photo.nom) }}" 
+                                                 class="card-img-top" 
+                                                 alt="Photo"
+                                                 style="height: 200px; object-fit: cover;">
+                                            <div class="card-body">
+                                                <p class="card-text text-muted small">
+                                                    Ajoutée le {{ photo.dateupload|date('d/m/Y') }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ path('admin', {'crudAction': 'index', 'crudControllerFqcn': 'App\\Controller\\Admin\\SuiviPhotoCrudController'}) }}" 
+                       class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                    <a href="{{ path('admin', {
+                        'crudAction': 'gererSuivi',
+                        'crudControllerFqcn': 'App\\Controller\\Admin\\SuiviPhotoCrudController',
+                        'entityId': entity.instance.id
+                    }) }}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>
+                        Gérer le suivi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %} 

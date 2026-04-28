@@ -1,0 +1,33 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Ajouter des photos au suivi{% endblock %}
+
+{% block main %}
+    <div class="container">
+        <form action="{{ path('app_suivi_photo_add_photos', {'id': suivi.id}) }}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="photos">Sélectionnez les photos à ajouter</label>
+                <input type="file" name="photos[]" id="photos" class="form-control-file" multiple accept="image/*" required>
+                <small class="form-text text-muted">Vous pouvez sélectionner plusieurs photos à la fois</small>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">Ajouter les photos</button>
+                <a href="{{ path('admin', {'crudAction': 'detail', 'crudControllerFqcn': 'App\\Controller\\Admin\\SuiviPhotoCrudController', 'entityId': suivi.id}) }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+
+        <div class="mt-4">
+            <h3>Photos existantes</h3>
+            <div class="row">
+                {% for photo in suivi.photos %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <img src="{{ asset('uploads/' ~ photo.nom) }}" class="card-img-top" alt="Photo">
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %} 

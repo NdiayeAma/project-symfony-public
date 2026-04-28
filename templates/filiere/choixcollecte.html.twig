@@ -1,0 +1,237 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <div id="actionModal" class="modal active">
+        <div class="modal-content">
+            <img src="{{ asset('images/question.gif') }}" alt="Interrogation" style="width:120px;" />
+            <p style="color:black; font-size: 1.1rem;"><strong>Souhaitez-vous modifier la réservation ou la maintenir pour la collecte ?</strong></p>
+            <div class="btn-group">
+                <a href="{{ path('app_reservation_update', {'id': reservation.id}) }}" class="btn btn-warning">Modifier</a>
+                <button onclick="showSignatureForm()" class="btn btn-success">Maintenir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire de signature (caché par défaut) -->
+    <div id="signatureModal" class="modal" style="display: none;">
+        <div class="modal-content signature-content">
+            <h3 style="color: #333; margin-bottom: 20px;">Signature de collecte</h3>
+            <p style="color: #666; margin-bottom: 20px;">Veuillez signer pour confirmer la collecte de la réservation</p>
+            
+            <div class="signature-section">
+                <canvas id="signatureCanvas" width="400" height="200" 
+                        style="border: 2px solid #ddd; border-radius: 8px; cursor: crosshair; background: white;"></canvas>
+                <div class="signature-controls" style="margin-top: 15px;">
+                    <button type="button" onclick="clearSignature()" class="btn btn-secondary" style="margin-right: 10px;">
+                        Effacer
+                    </button>
+                    <button type="button" onclick="validateSignature()" class="btn btn-primary">
+                        Valider signature
+                    </button>
+                </div>
+            </div>
+            
+            <form id="signatureForm" method="POST" action="{{ path('app_reservation_maintien', {'id': reservation.id}) }}" style="display: none;">
+                <input type="hidden" id="signatureData" name="signature">
+                <input type="hidden" name="commentaires" id="commentaires">
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .modal-content img {
+            display: block;
+            margin: 0 auto 1rem auto;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #f0ad4e;
+        }
+
+        .btn-success {
+            background-color: #5cb85c;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .signature-content {
+            max-width: 500px;
+        }
+
+        .signature-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        #signatureCanvas {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: crosshair;
+            background: white;
+        }
+
+        .signature-controls {
+            margin-top: 15px;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        // Variables pour la signature
+        let isDrawing = false;
+        let canvas = null;
+        let ctx = null;
+
+        // Configurer les événements du canvas
+        function setupCanvasEvents() {
+            if (canvas) {
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseout', stopDrawing);
+
+                // Support tactile
+                canvas.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    startDrawing(e.touches[0]);
+                });
+
+                canvas.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                    draw(e.touches[0]);
+                });
+
+                canvas.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    stopDrawing();
+                });
+            }
+        }
+
+        // Configurer le canvas de signature
+        function setupSignatureCanvas() {
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#000';
+        }
+
+        // Afficher le formulaire de signature
+        function showSignatureForm() {
+            document.getElementById('actionModal').style.display = 'none';
+            document.getElementById('signatureModal').style.display = 'flex';
+            
+            // Initialiser le canvas et les événements après l'affichage
+            canvas = document.getElementById('signatureCanvas');
+            if (canvas) {
+                ctx = canvas.getContext('2d');
+                setupSignatureCanvas();
+                setupCanvasEvents();
+            }
+        }
+
+        // Démarrer le dessin
+        function startDrawing(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        // Dessiner
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        // Arrêter le dessin
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        // Effacer la signature
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Valider la signature
+        function validateSignature() {
+            const signatureData = canvas.toDataURL('image/png');
+            const blankCanvas = document.createElement('canvas');
+            blankCanvas.width = canvas.width;
+            blankCanvas.height = canvas.height;
+            const blankData = blankCanvas.toDataURL('image/png');
+            
+            if (signatureData === blankData) {
+                alert('Veuillez signer avant de valider !');
+                return;
+            }
+            
+            document.getElementById('signatureData').value = signatureData;
+            document.getElementById('signatureForm').submit();
+        }
+
+    </script>
+{% endblock %}

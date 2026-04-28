@@ -1,0 +1,39 @@
+<button class="btn btn-sm btn-secondary" onclick="copierLien({{ field.value }})">
+    Copier le lien
+</button>
+
+<script>
+    function copierLien(id) {
+        const url = window.location.origin + '/evenement/' + id + '/formulaire';
+
+        // Utilise l'API Clipboard pour copier l'URL
+        navigator.clipboard.writeText(url).then(() => {
+            // Crée un élément de message
+            const message = document.createElement('div');
+            message.textContent = 'Lien copié avec succès !';
+            message.style.position = 'fixed';
+            message.style.bottom = '20px';
+            message.style.left = '50%';
+            message.style.transform = 'translateX(-50%)';
+            message.style.padding = '10px 20px';
+            message.style.backgroundColor = '#28a745';  // Vert
+            message.style.color = 'white';
+            message.style.borderRadius = '5px';
+            message.style.fontSize = '16px';
+            message.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+            document.body.appendChild(message);
+
+            // Efface le message après 3 secondes
+            setTimeout(() => {
+                message.style.transition = 'opacity 0.5s';
+                message.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(message);
+                }, 500); // Attend que l'animation se termine avant de supprimer le message
+            }, 3000);
+        }).catch(err => {
+            console.error('Erreur lors de la copie :', err);
+        });
+    }
+
+</script>

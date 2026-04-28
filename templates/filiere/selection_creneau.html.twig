@@ -1,0 +1,454 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Sélection du Créneau de Retrait{% endblock %}
+
+{% block body %}
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    </head>
+
+    <style>
+        .creneau-container {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .creneau-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .date-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .date-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .date-card.selected {
+            border: 2px solid #007bff;
+            background-color: #f8f9ff;
+        }
+
+        .date-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f8f9fa;
+        }
+
+        .date-card.disabled:hover {
+            transform: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .heure-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .heure-btn:hover:not(:disabled) {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .heure-btn.selected {
+            background: #007bff;
+            border-color: #007bff;
+            color: white;
+        }
+
+        .heure-btn.disabled {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+            color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        .btn-finaliser {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-finaliser:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #20c997, #17a2b8);
+            color: white;
+        }
+
+        .btn-finaliser:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .recap-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .lieu-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+
+    <div class="creneau-container">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="mb-0">Sélection du Créneau de Retrait</h3>
+                        <span class="text-muted">Étape 3/3</span>
+                    </div>
+
+                    {% set livraisonSelectionnee = false %}
+                    {% if prestations is defined %}
+                        {% for prestation in prestations %}
+                            {% if 'Livraison' in prestation %}
+                                {% set livraisonSelectionnee = true %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if livraisonSelectionnee %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-truck me-2"></i>
+                            <strong>Livraison sélectionnée !</strong> Vous n'avez pas besoin de choisir un créneau de retrait. Vos matériaux vous seront livrés directement.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Choisissez la date et l'heure de retrait de vos matériaux. Les retraits sont possibles uniquement les mardis et jeudis des 3 prochaines semaines.
+                        </div>
+                    {% endif %}
+
+                    <!-- Informations sur le lieu -->
+                    <div class="lieu-info">
+                        <h6 class="mb-2"><i class="bi bi-geo-alt me-2"></i>Lieu de retrait</h6>
+                        <p class="mb-0"><strong>Centre de collecte ReUp</strong><br>
+                        123 Avenue des Matériaux, 75001 Paris<br>
+                        <small class="text-muted">Métro : Ligne 1 - Station "Matériaux"</small></p>
+                    </div>
+
+                    <!-- Récapitulatif du panier -->
+                    <div class="creneau-card mb-4">
+                        <h5>Votre sélection :</h5>
+                        {% for element in elements %}
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span>{{ element.designation }}</span>
+                                <span class="badge bg-primary">{{ element.quantite }}</span>
+                            </div>
+                        {% endfor %}
+                        
+                        {% if prestations is defined and prestations|length > 0 %}
+                            <div class="mt-3">
+                                <h6>Prestations logistiques :</h6>
+                                {% for prestation in prestations %}
+                                    <span class="badge bg-success me-1">{{ prestation }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if not livraisonSelectionnee %}
+                        <!-- Sélection de la date -->
+                        <div class="creneau-card">
+                            <h5 class="mb-3">1. Choisissez une date</h5>
+                            <div class="row" id="datesContainer">
+                                <!-- Les dates seront générées en JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Sélection de l'heure -->
+                        <div class="creneau-card" id="heuresContainer" style="display: none;">
+                            <h5 class="mb-3">2. Choisissez une heure</h5>
+                            <div class="text-center" id="heuresDisponibles">
+                                <!-- Les heures seront générées en JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Formulaire de finalisation -->
+                        <form method="post" id="creneauForm" style="display: none;">
+                            <input type="hidden" name="date_retrait" id="dateRetraitInput">
+                            <input type="hidden" name="heure_retrait" id="heureRetraitInput">
+                            <input type="hidden" name="lieu_retrait" value="Centre de collecte ReUp">
+                            
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-finaliser" id="btnFinaliser">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Finaliser la commande
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <!-- Formulaire direct pour la livraison -->
+                        <form method="post" id="livraisonForm">
+                            <input type="hidden" name="date_retrait" value="">
+                            <input type="hidden" name="heure_retrait" value="">
+                            <input type="hidden" name="lieu_retrait" value="">
+                            
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-finaliser">
+                                    <i class="bi bi-truck me-2"></i>
+                                    Finaliser la commande avec livraison
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="recap-card">
+                        <h5 class="mb-3">Récapitulatif</h5>
+                        
+                        <div class="mb-3">
+                            <strong>Éléments sélectionnés :</strong>
+                            <ul class="list-unstyled mt-2">
+                                {% for element in elements %}
+                                    <li class="mb-1">
+                                        <small>{{ element.designation }} ({{ element.quantite }})</small>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong>Prestations sélectionnées :</strong>
+                            <div id="prestationsRecap" class="mt-2">
+                                {% if prestations is defined and prestations|length > 0 %}
+                                    <ul class="list-unstyled mb-0">
+                                        {% for prestation in prestations %}
+                                            <li>{{ prestation }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <em class="text-muted">Aucune prestation sélectionnée</em>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                                                 {% if not livraisonSelectionnee %}
+                             <div class="mb-3">
+                                 <strong>Créneau sélectionné :</strong>
+                                 <div id="creneauRecap" class="mt-2">
+                                     <em class="text-muted">Aucun créneau sélectionné</em>
+                                 </div>
+                             </div>
+                         {% else %}
+                             <div class="mb-3">
+                                 <strong>Mode de récupération :</strong>
+                                 <div class="mt-2">
+                                     <span class="badge bg-success">🚚 Livraison à domicile</span>
+                                 </div>
+                             </div>
+                         {% endif %}
+
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <small>Vous êtes à la dernière étape de votre commande !</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDate = null;
+        let selectedHeure = null;
+        let selectedDateData = null;
+        const maxCreneauxParJour = 3; // Limite de créneaux par jour
+
+                 // Génération des dates disponibles depuis les données Symfony
+         function generateDates() {
+             const container = document.getElementById('datesContainer');
+             
+             // Vérifier si les dates sont disponibles (pour éviter l'erreur Twig)
+             {% if datesDisponibles is defined %}
+                 const datesDisponibles = {{ datesDisponibles|json_encode|raw }};
+                 
+                 Object.keys(datesDisponibles).forEach((dateKey, index) => {
+                     const dateData = datesDisponibles[dateKey];
+                     const dateCard = document.createElement('div');
+                     dateCard.className = 'col-md-6 col-lg-4';
+                     const semaine = Math.ceil((index + 1) / 2);
+                     
+                     dateCard.innerHTML = `
+                         <div class="date-card" data-date="${dateKey}">
+                             <div class="text-center">
+                                 <div class="h5 mb-2">${dateData.jour}</div>
+                                 <div class="h6 mb-1">${new Date(dateKey).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit'})}</div>
+                                 <small class="text-muted">Semaine ${semaine}</small>
+                             </div>
+                         </div>
+                     `;
+                     
+                     dateCard.querySelector('.date-card').addEventListener('click', () => selectDate(dateKey, dateData));
+                     container.appendChild(dateCard);
+                 });
+             {% else %}
+                 // Pas de dates disponibles (cas de la livraison)
+                 container.innerHTML = '<div class="col-12 text-center text-muted">Aucune date nécessaire pour la livraison</div>';
+             {% endif %}
+         }
+
+        // Sélection d'une date
+        function selectDate(dateKey, dateData) {
+            // Désélectionner toutes les dates
+            document.querySelectorAll('.date-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Sélectionner la date cliquée
+            const selectedCard = document.querySelector(`[data-date="${dateKey}"]`);
+            selectedCard.classList.add('selected');
+            
+            selectedDate = new Date(dateKey);
+            selectedDateData = dateData;
+            document.getElementById('dateRetraitInput').value = dateKey;
+            
+            // Afficher la sélection des heures
+            showHeuresSelection();
+            updateCreneauRecap();
+        }
+
+        // Affichage de la sélection des heures depuis les données Symfony
+        function showHeuresSelection() {
+            const container = document.getElementById('heuresContainer');
+            const heuresContainer = document.getElementById('heuresDisponibles');
+            
+            const heures = ['9h-10h', '10h-11h', '11h-12h', '12h-13h', '13h-14h', '14h-15h', '15h-16h'];
+            
+            heuresContainer.innerHTML = '';
+            
+            // Utiliser les créneaux disponibles depuis la base de données
+            const creneauxDisponibles = selectedDateData.creneaux;
+            
+            heures.forEach(heure => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'heure-btn';
+                btn.textContent = heure;
+                btn.dataset.heure = heure;
+                
+                // Vérifier si le créneau est disponible selon la base de données
+                const isAvailable = creneauxDisponibles.includes(heure);
+                
+                if (!isAvailable) {
+                    btn.classList.add('disabled');
+                    btn.disabled = true;
+                    btn.title = 'Créneau complet pour cette date';
+                } else {
+                    btn.title = 'Créneau disponible';
+                }
+                
+                btn.addEventListener('click', () => selectHeure(heure));
+                heuresContainer.appendChild(btn);
+            });
+            
+            container.style.display = 'block';
+        }
+
+
+
+        // Sélection d'une heure
+        function selectHeure(heure) {
+            // Désélectionner toutes les heures
+            document.querySelectorAll('.heure-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Sélectionner l'heure cliquée
+            const selectedBtn = document.querySelector(`[data-heure="${heure}"]`);
+            selectedBtn.classList.add('selected');
+            
+            selectedHeure = heure;
+            document.getElementById('heureRetraitInput').value = heure;
+            
+            // Afficher le formulaire de finalisation
+            document.getElementById('creneauForm').style.display = 'block';
+            updateCreneauRecap();
+        }
+
+        // Mise à jour du récapitulatif du créneau
+        function updateCreneauRecap() {
+            const recapDiv = document.getElementById('creneauRecap');
+            if (selectedDate && selectedHeure) {
+                const dateStr = selectedDate.toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                recapDiv.innerHTML = `<strong>${dateStr} à ${selectedHeure}</strong>`;
+            } else if (selectedDate) {
+                const dateStr = selectedDate.toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                recapDiv.innerHTML = `<em>${dateStr} - Heure à sélectionner</em>`;
+            } else {
+                recapDiv.innerHTML = '<em class="text-muted">Aucun créneau sélectionné</em>';
+            }
+        }
+
+        // Validation du formulaire
+        document.getElementById('creneauForm').addEventListener('submit', function(e) {
+            if (!selectedDate || !selectedHeure) {
+                e.preventDefault();
+                alert('Veuillez sélectionner une date et une heure de retrait.');
+                return;
+            }
+            
+            const btnFinaliser = document.getElementById('btnFinaliser');
+            btnFinaliser.disabled = true;
+            btnFinaliser.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Traitement en cours...';
+        });
+
+                 // Initialisation
+         document.addEventListener('DOMContentLoaded', function() {
+             // Vérifier si on est en mode livraison
+             {% if livraisonSelectionnee is defined and livraisonSelectionnee %}
+                 // Mode livraison : pas besoin d'initialiser les dates
+                 console.log('Mode livraison détecté');
+             {% else %}
+                 // Mode retrait : initialiser la sélection des dates
+                 generateDates();
+             {% endif %}
+         });
+    </script>
+{% endblock %}

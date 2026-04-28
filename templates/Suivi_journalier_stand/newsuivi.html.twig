@@ -1,0 +1,211 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivi Journalier{% endblock %}
+
+{% block body %}
+    <head>
+        <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var clientSelect = document.getElementById('clientSelect');
+                var hallSelect = document.getElementById('hallSelect');
+                var standSelect = document.getElementById('standSelect');
+                var evenementSelect = document.getElementById('evenementSelect');
+
+                clientSelect.addEventListener('change', function() {
+                    var clientId = clientSelect.value;
+                    fetch('/get_evenements_by_client/' + clientId)
+                        .then(response => response.json())
+                        .then(data => {
+                            evenementSelect.innerHTML = '';
+                            data.forEach(function (evenement) {
+                                var option = document.createElement('option');
+                                option.value = evenement.id;
+                                option.text = evenement.nom;
+                                evenementSelect.appendChild(option);
+                            });
+                            evenementSelect.dispatchEvent(new Event('change'));
+                            $('#evenementSelect').selectpicker('refresh');
+                        });
+                });
+
+                evenementSelect.addEventListener('change', function() {
+                    var evenementId = evenementSelect.value;
+                    if (evenementId) {
+                        fetch('/get_halls_by_evenement/' + evenementId)
+                            .then(response => response.json())
+                            .then(data => {
+                                hallSelect.innerHTML = '';
+                                data.forEach(function (hall) {
+                                    var option = document.createElement('option');
+                                    option.value = hall.id;
+                                    option.text = hall.nom;
+                                    hallSelect.appendChild(option);
+                                });
+                                hallSelect.dispatchEvent(new Event('change'));
+                            });
+                    }
+                });
+
+                hallSelect.addEventListener('change', function() {
+                    standSelect.innerHTML = '';
+                    var hallId = hallSelect.value;
+                    fetch('/get_stand_by_hall/' + hallId)
+                        .then(response => response.json())
+                        .then(data => {
+                            standSelect.innerHTML = '';
+                            data.forEach(function (stand) {
+                                var option = document.createElement('option');
+                                option.value = stand.id;
+                                option.text = stand.nom;
+                                standSelect.appendChild(option);
+                            });
+                        });
+                });
+            });
+        </script>
+        <script>
+            // Attendez que le DOM soit entièrement chargé
+            document.addEventListener("DOMContentLoaded", function() {
+                // Sélectionner le message flash par son ID
+                var flashMessage = document.getElementById("flash-message");
+
+                // Si le message existe
+                if (flashMessage) {
+                    // Après 3 secondes (3000 ms), on le fait disparaître avec une animation de fondu
+                    setTimeout(function() {
+                        flashMessage.style.transition = "opacity 1s ease-out"; // Animation de fondu
+                        flashMessage.style.opacity = "0";
+                        // Après 1 seconde, on le cache définitivement
+                        setTimeout(function() {
+                            flashMessage.style.display = "none";
+                        }, 1000);
+                    }, 3000); // Le message disparait après 3 secondes
+                }
+            });
+        </script>
+    </head>
+    <div class="container mt-5">
+        <h1 class="mb-4 text-center text-primary">Suivi Journalier</h1>
+
+        <!-- Affichage des informations de contexte -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Informations du suivi</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if selectedClient %}
+                        <div class="col-md-3">
+                            <strong>Client:</strong> {{ selectedClient.nom }}
+                        </div>
+                    {% endif %}
+                    {% if selectedEvenement %}
+                        <div class="col-md-3">
+                            <strong>Événement:</strong> {{ selectedEvenement.nom }}
+                        </div>
+                    {% endif %}
+                    {% if selectedHall %}
+                        <div class="col-md-3">
+                            <strong>Hall:</strong> {{ selectedHall.nom }}
+                        </div>
+                    {% endif %}
+                    {% if selectedStand %}
+                        <div class="col-md-3">
+                            <strong>Stand:</strong> {{ selectedStand.nom }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% if selectedDate %}
+                    <div class="row mt-2">
+                        <div class="col-md-12">
+                            <strong>Date:</strong> {{ selectedDate|date('d/m/Y') }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {{ form_start(form, {'attr': {'class': 'shadow p-4 bg-light rounded'}}) }}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success" id="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.sacsDistribues, 'Nombre de sacs distribués', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.sacsDistribues, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.sacsDistribues) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.flyersSensibilisation, 'Nombre de flyers distribués', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.flyersSensibilisation, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.flyersSensibilisation) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.bacsDonnes, 'Bacs donnés', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.bacsDonnes, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.bacsDonnes) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.tailleBac, 'Taille bac', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.tailleBac) }}
+                        {{ form_errors(form.tailleBac) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.bidonsDonnes, 'Bidons donnés', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.bidonsDonnes, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.bidonsDonnes) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.tailleBidon, 'Taille bidon', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.tailleBidon) }}
+                        {{ form_errors(form.tailleBidon) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.sacsRecuperes, 'Sacs récupérés', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.sacsRecuperes, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.sacsRecuperes) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-group">
+                    {{ form_label(form.commentaire, 'Commentaire', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.commentaire, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+                    {{ form_errors(form.commentaire) }}
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
+            </div>
+
+            {{ form_end(form) }}
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <head>
+        <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                // Sélectionnez les éléments du formulaire
+                var clientSelect = document.getElementById('clientSelect');
+                var siteSelect = document.getElementById('siteSelect');
+                var hallSelect = document.getElementById('hallSelect');
+                var evenementSelect = document.getElementById('evenementSelect');
+
+
+
+                clientSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du client sélectionné
+                    var clientId = clientSelect.value;
+
+                    fetch('/get_evenements_by_client/' + clientId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des sites
+                            evenementSelect.innerHTML = '';
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les événements';
+                            evenementSelect.appendChild(option);
+                            // Ajoutez les nouvelles options du menu déroulant des sites
+                            data.forEach(function (evenement) {
+                                var option = document.createElement('option');
+                                option.value = evenement.id;
+                                option.text = evenement.nom;
+                                evenementSelect.appendChild(option);
+                            });
+
+                            // Une fois les sites chargés, déclenchez manuellement l'événement "change" pour mettre à jour les halls
+                            evenementSelect.dispatchEvent(new Event('change'));
+                        });
+
+                });
+                evenementSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du client sélectionné
+                    var evenementId = evenementSelect.value;
+
+
+
+                    fetch('/get_sites_by_evenement/' + evenementId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des sites
+                            siteSelect.innerHTML = '';
+
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les sites';
+                            siteSelect.appendChild(option);
+
+                            // Ajoutez les nouvelles options du menu déroulant des sites
+                            data.forEach(function (site) {
+                                var option = document.createElement('option');
+                                option.value = site.id;
+                                option.text = site.nom;
+                                siteSelect.appendChild(option);
+                            });
+
+                            // Une fois les sites chargés, déclenchez manuellement l'événement "change" pour mettre à jour les halls
+                            siteSelect.dispatchEvent(new Event('change'));
+                        });
+
+                });
+
+                // Écoutez les changements dans le menu déroulant du site
+                siteSelect.addEventListener('change', function() {
+                    // Récupérez l'ID du site sélectionné
+                    hallSelect.innerHTML = '';
+                    var siteId = siteSelect.value;
+
+
+                    // Envoyez une requête AJAX pour récupérer les halls correspondants au site
+                    fetch('/get_centres_by_site/' + siteId)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Effacez les options actuelles du menu déroulant des halls
+                            hallSelect.innerHTML = '';
+
+                            var option = document.createElement('option');
+                            option.value = '';
+                            option.text = 'Tous les centres de tri';
+                            hallSelect.appendChild(option);
+
+
+                            // Ajoutez les nouvelles options du menu déroulant des halls
+                            data.forEach(function (centre) {
+                                var option = document.createElement('option');
+                                option.value = centre.id;
+                                option.text = centre.nom;
+                                hallSelect.appendChild(option);
+                            });
+
+                        });
+
+                });
+                
+                var exportButton = document.getElementById('exportButton');
+                var searchButton = document.getElementById('searchButton');
+                var form = document.querySelector('form');
+
+                exportButton.addEventListener('click', function() {
+                    form.action = "{{ path('app_synthesegenerale_pdf') }}";
+                    form.submit();
+                });
+
+                searchButton.addEventListener('click', function() {
+                    form.action = "{{ path('search_results') }}";
+                    form.submit();
+                });
+
+
+            });
+
+        </script>
+        <style>
+            .card-img-top {
+                width: 60px; /* Définissez la largeur souhaitée */
+                height: 60px; /* Définissez la hauteur souhaitée */
+            }
+             .card-img-top1 {
+                width: 70px; /* Définissez la largeur souhaitée */
+                height: 70px; /* Définissez la hauteur souhaitée */
+            }
+        </style>
+    </head>
+    <form  method="get">
+        <div>
+            <label for="clientSelect" style="font-weight: 500;">Client : </label>
+            <select id="clientSelect" name="client" class="form-select" aria-label="Default select example">
+                {% if previousclient is not empty %}
+                    <option value="{{ previousclient.id }}">{{ previousclient.nom }}</option>
+                {% endif %}
+                <option value="">Sélectionner les clients</option>
+                {% for client in clients %}
+                    <option value="{{ client.id }}">{{ client.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <hr>
+        <div>
+            <label for="evennementSelect" style="font-weight: 500;"> <a>Evénement: </label>
+            <select id="evenementSelect" name="evenement" class="form-select" aria-label="Default select example">
+                {% if previousevenement is not empty %}
+                    <option value="{{ previousevenement.id }}">{{ previousevenement.nom }}</option>
+                {% endif %}
+                <option value="">Sélectionner un événement</option>
+            </select>
+        </div>
+        <hr>
+
+        <div>
+            <label for="siteSelect" style="font-weight: 500;">Site :</label>
+            <select id="siteSelect" name="site" class="form-select" aria-label="Default select example">
+                {% if previoussite is not empty %}
+                    <option value="{{ previoussite.id }}">{{ previoussite.nom }}</option>
+                {% endif %}
+                <option value="">Sélectionner le site </option>
+            </select>
+        </div>
+        <hr>
+
+
+        <hr>
+        <div class="form-group col">
+            <label for="flux">Déchet:</label>
+            <select class="form-select" name="flux" >
+                <option value="">Sélectionner un type de déchet </option>
+                <option value="BOIS">Bois</option>
+                <option value="CARTON">Carton</option>
+                <option value="PLASTIQUE SOUPLE">Plastique souple</option>
+                <option value="PET">PET</option>
+                <option value="PET NON COCA">PET NON COCA</option>
+                <option value="Canettes">Canettes</option>
+                <option value="Verre">Verre</option>
+                <option value="Moquette">Moquette</option>
+                <option value="DR">DR</option>
+                <option value="Biodechet">Biodechet</option>
+                <option value="D3EDEEE">D3E/DEEE</option>
+                <option value="Déchets dangereux">Déchets dangereux</option>
+                <option value="Catalogues et journaux">Catalogues et journaux</option>
+                <option value="Déchets médicaux">Déchets médicaux</option>
+                <option value="Huiles usagées">Huiles usagées</option>
+                <option value="Bâche">Bâche</option>
+                <option value="Mobilier">Mobilier</option>
+                <option value="METAL">Metal</option>
+
+
+
+            </select>
+        </div>
+
+        <hr>
+       
+        <label for="start_date" style="font-weight: 500;">Date de début:</label>
+        <input type="date" value="{{ datedebut }}" name="start_date" id="start_date">
+
+        <label for="end_date" style="font-weight: 500;">Date de fin:</label>
+        <input type="date" value="{{ datedefin }}" name="end_date" id="end_date">
+
+       <button type="button" class="btn btn-primary" id="exportButton">Exporter</button>
+        <button type="button" class="btn btn-primary" id="searchButton">Rechercher</button>
+    </form>
+
+    <hr>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+        {% for row in cumul_poids %}
+
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="position-relative">
+                        <div class="position-absolute top-0 end-0 p-2">
+                            {% if row.matiere == 'CARTON' %}
+                                <img src="{{ asset('images/carton2.png') }}"  class="card-img-top1"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'PLASTIQUE SOUPLE' %}
+                                <img src="{{ asset('images/PLASTIC.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'BOIS' %}
+                                <img src="{{ asset('images/journaux.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'PET' %}
+                                <img src="{{ asset('images/PET.png') }}"  class="card-img-top1"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'PET NON COCA' %}
+                                <img src="{{ asset('images/PET.png') }}"  class="card-img-top1"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'CANETTE' %}
+                                <img src="{{ asset('images/CANETTES.png') }}"  class="card-img-top1"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'VERRE' %}
+                                <img src="{{ asset('images/verre-deau.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Moquette' %}
+                                <img src="{{ asset('images/tapis.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'DR' %}
+                                <img src="{{ asset('images/poubelle2.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'BIO-DECHET' %}
+                                <img src="{{ asset('images/equipement.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'D3EDEEE' %}
+                                <img src="{{ asset('images/entrepot.jpg') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Déchets dangereux' %}
+                                <img src="{{ asset('images/matieres-dangereuses.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Catalogues et journaux' %}
+                                <img src="{{ asset('images/nouvelles.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Déchets médicaux' %}
+                                <img src="{{ asset('images/dechetsmedicaux.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Huiles usagées' %}
+                                <img src="{{ asset('images/huile-pour-bebe.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Bâche' %}
+                                <img src="{{ asset('images/bache.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'Mobilier' %}
+                                <img src="{{ asset('images/tiroir.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'COTON GRATTE' %}
+                                <img src="{{ asset('images/cotton.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% elseif row.matiere == 'METAL' %}
+                                <img src="{{ asset('images/metal2.png') }}"  class="card-img-top1"
+                                     alt="Hollywood Sign on The Hill" />        
+                            {% else %}
+                                <img src="{{ asset('images/equipement.png') }}"  class="card-img-top"
+                                     alt="Hollywood Sign on The Hill" />
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+
+                    <div class="card-body">
+                        <h5 class="card-title">{{ row.matiere }}</h5>
+                        <p class="card-text" >
+
+                            {% if  row.poids_total > 0 %}
+                                ------ <strong>{{ row.poids_total}} T </strong>-------
+                                <br>
+                            - Nombre de bennes : <strong> {{ row.bennessorties }} </strong>
+                            
+                            {% endif %}
+                            
+                            {% if  row.poids_total < 1 %}
+                                {% if  row.poids_totalbac > 0 %}
+                                 ------ <strong>{{ row.poids_totalbac}} T </strong> -------
+                                <br>
+                                - Nombre de contenants : <strong> {{ row.bacsortis }} </strong>
+                                {% endif %}
+                            {% endif %}    
+                           
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        {% endfor %}
+    </div>
+    {% if cumul_poids is empty %}
+        Aucune donnée pour le moment
+    {% endif %}
+
+
+
+{% endblock %}

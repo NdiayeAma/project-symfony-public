@@ -1,0 +1,234 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block title %}Formulaire de création d'événement{% endblock %}
+
+{% block content %}
+    <div class="container mt-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h4 mb-0">Création d'un nouvel événement</h2>
+            </div>
+            <div class="card-body">
+                <form action="creationevenement" method="post" enctype="multipart/form-data" id="siteForm" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <!-- Nom de l'événement -->
+                        <div class="col-md-6">
+                            <label for="nomevenement" class="form-label">Nom de l'événement</label>
+                            <input type="text" placeholder="Entrez le nom de l'événement" class="form-control" name="nomevenement" id="nomevenement" required>
+                            <div class="invalid-feedback">Veuillez entrer un nom d'événement.</div>
+                        </div>
+
+                        <!-- Sélection du client -->
+                        <div class="col-md-6">
+                            <label for="clientSelect" class="form-label">Client</label>
+                            <select id="clientSelect" name="client" class="form-select" required>
+                                <option value="">Sélectionner un client</option>
+                                {% for client in clients %}
+                                    <option value="{{ client.id }}">{{ client.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Veuillez sélectionner un client.</div>
+                        </div>
+
+                        <!-- Sélection du site -->
+                        <div class="col-md-6">
+                            <label for="siteSelect" class="form-label">Sites existants</label>
+                            <select id="siteSelect" name="site" class="form-select">
+                                <option value="">Sélectionner un site</option>
+                                {% for site in sites %}
+                                    <option value="{{ site.id }}">{{ site.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Bouton Ajouter un site -->
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="button" id="addSiteButton" class="btn btn-outline-primary w-100">Ajouter un site inexistant</button>
+                        </div>
+
+                        <!-- Conteneur des halls -->
+                        <div class="col-12">
+                            <label for="hallsContainer" class="form-label" hidden>Liste des halls à cocher</label>
+                            <div id="hallsContainer" class="mt-3"></div>
+                        </div>
+
+                        <!-- Conteneur des nouveaux sites -->
+                        <div class="col-12" id="sitesContainer"></div>
+
+                        <!-- Upload du logo -->
+                        <div class="col-md-6">
+                            <label for="logo" class="form-label">Logo de l'événement</label>
+                            <input type="file" id="logo" name="logo" class="form-control">
+                        </div>
+
+                        <!-- Upload des documents -->
+                        <div class="col-md-6">
+                            <label for="document" class="form-label">Documents de l'événement</label>
+                            <input type="file" id="document" name="documents[]" class="form-control" multiple>
+                        </div>
+
+                        <!-- Dates -->
+                        <div class="col-md-6">
+                            <label for="datedebut" class="form-label">Date de début</label>
+                            <input type="date" name="datedebut" id="datedebut" class="form-control" required>
+                            <div class="invalid-feedback">Veuillez entrer une date de début.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="datefin" class="form-label">Date de fin</label>
+                            <input type="date" name="datefin" id="datefin" class="form-control" required>
+                            <div class="invalid-feedback">Veuillez entrer une date de fin.</div>
+                        </div>
+
+                        <!-- Code QR du guide -->
+                        <div class="col-md-12">
+                            <label for="guideQrCode" class="form-label">Code QR du guide (ex: bgT7xh ou beifF7)</label>
+                            <input type="text" name="guideQrCode" id="guideQrCode" class="form-control" placeholder="Entrez uniquement le code QR (ex: bgT7xh)">
+                            <small class="form-text text-muted">Code QR pour accéder au guide de gestion des déchets (sans https://qrco.de/)</small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Choix des formulaires -->
+                    <div class="mb-4">
+                        <h5>Choisir les formulaires :</h5>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="formulaire[]" value="Reemploi" id="formReemploi">
+                            <label class="form-check-label" for="formReemploi">
+                                Réemploi
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="formulaire[]" value="SuiviBiodéchet" id="formSuiviBiodéchet">
+                            <label class="form-check-label" for="formSuiviBiodéchet">
+                                Suivi biodéchet
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="formulaire[]" value="InventaireCtalogue" id="InventaireCtalogue">
+                            <label class="form-check-label" for="formInventaire">
+                                Inventaire catalogue
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Soumettre -->
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success btn-lg">Soumettre</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Styles personnalisés -->
+    <style>
+        .card {
+            border-radius: 10px;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+        .form-control, .form-select {
+            border-radius: 5px;
+        }
+        .btn {
+            border-radius: 5px;
+        }
+        .invalid-feedback {
+            font-size: 0.875em;
+        }
+    </style>
+
+    <!-- Scripts -->
+    <script>
+        // Validation Bootstrap
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
+        // Gestion de l'ajout de sites
+        document.addEventListener('DOMContentLoaded', function() {
+            var sitesContainer = document.getElementById('sitesContainer');
+            var addSiteButton = document.getElementById('addSiteButton');
+            var siteIndex = 0;
+
+            addSiteButton.addEventListener('click', function() {
+                siteIndex++;
+                var siteDiv = document.createElement('div');
+                siteDiv.className = 'card p-3 mt-3';
+                siteDiv.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Site ${siteIndex}</label>
+                        <input type="text" name="site_${siteIndex}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre de halls</label>
+                        <input type="number" min="1" name="hallNumber_${siteIndex}" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <div id="site_${siteIndex}_halls"></div>
+                    </div>
+                </div>
+            `;
+                sitesContainer.appendChild(siteDiv);
+
+                var hallNumberInput = siteDiv.querySelector(`input[name="hallNumber_${siteIndex}"]`);
+                var hallContainer = siteDiv.querySelector(`#site_${siteIndex}_halls`);
+
+                hallNumberInput.addEventListener('input', function() {
+                    var numberOfHalls = parseInt(hallNumberInput.value) || 0;
+                    hallContainer.innerHTML = '';
+                    for (var j = 1; j <= numberOfHalls; j++) {
+                        hallContainer.innerHTML += `
+                        <div class="mb-2">
+                            <label class="form-label">Hall ${j}</label>
+                            <input type="text" name="sitehall_${siteIndex}_hall_${j}" class="form-control" required>
+                        </div>
+                    `;
+                    }
+                });
+            });
+        });
+
+        // Gestion des halls par site
+        document.addEventListener('DOMContentLoaded', function() {
+            var siteSelect = document.getElementById('siteSelect');
+            var hallsContainer = document.getElementById('hallsContainer');
+
+            siteSelect.addEventListener('change', function() {
+                hallsContainer.innerHTML = '';
+                var siteId = siteSelect.value;
+                if (siteId) {
+                    fetch('/get_halls_by_site/' + siteId)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.length > 0) {
+                                hallsContainer.innerHTML = '<h5 class="mt-3">Liste des halls à cocher :</h5>';
+                                data.forEach(function(hall) {
+                                    hallsContainer.innerHTML += `
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" name="halls[]" value="${hall.id}" id="hall_${hall.id}">
+                                        <label class="form-check-label" for="hall_${hall.id}">${hall.nom}</label>
+                                    </div>
+                                `;
+                                });
+                            }
+                        });
+                }
+            });
+        });
+    </script>
+{% endblock %}

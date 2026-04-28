@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #3565AE;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Liste des Donations</h1>
+
+    <table>
+    <thead>
+        <tr>
+            {% if 'companyName' in selectedColumns %}<th>Nom de l'entreprise</th>{% endif %}
+            {% if 'aisleBoothNumber' in selectedColumns %}<th>Numéro de stand</th>{% endif %}
+            {% if 'contactBuilder' in selectedColumns %}<th>Contact constructeur</th>{% endif %}
+            {% if 'csrFormDownloaded' in selectedColumns %}<th>Formulaire RSE téléchargé</th>{% endif %}
+            {% if 'donateMaterials' in selectedColumns %}<th>Matériaux à donner</th>{% endif %}
+            {% if 'donateWood' in selectedColumns %}<th>Bois à donner</th>{% endif %}
+            {% if 'dateupload' in selectedColumns %}<th>Date de téléchargement</th>{% endif %}
+            {% if 'otherMaterialsQuantity' in selectedColumns %}<th>Autres matériaux (quantité)</th>{% endif %}
+            {% if 'comments' in selectedColumns %}<th>Commentaires</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for donation in donations %}
+            <tr>
+                {% if 'companyName' in selectedColumns %}<td>{{ donation.companyName }}</td>{% endif %}
+                {% if 'aisleBoothNumber' in selectedColumns %}<td>{{ donation.aisleBoothNumber }}</td>{% endif %}
+                {% if 'contactBuilder' in selectedColumns %}<td>{{ donation.contactBuilder }}</td>{% endif %}
+                {% if 'csrFormDownloaded' in selectedColumns %}<td>{{ donation.csrFormDownloaded ? 'Oui' : 'Non' }}</td>{% endif %}
+                {% if 'donateMaterials' in selectedColumns %}<td>{{ donation.donateMaterials ? 'Oui' : 'Non' }}</td>{% endif %}
+                {% if 'donateWood' in selectedColumns %}<td>{{ donation.donateWood ? 'Oui' : 'Non' }}</td>{% endif %}
+                {% if 'dateupload' in selectedColumns %}<td>{{ donation.dateupload ? donation.dateupload|date('Y-m-d') : 'N/A' }}</td>{% endif %}
+                {% if 'otherMaterialsQuantity' in selectedColumns %}<td>{{ donation.otherMaterialsQuantity is not null ? donation.otherMaterialsQuantity : 'N/A' }}</td>{% endif %}
+                {% if 'comments' in selectedColumns %}<td>{{ donation.comments is not null ? donation.comments : 'Pas de commentaires' }}</td>{% endif %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>

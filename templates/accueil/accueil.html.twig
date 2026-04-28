@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<section class="py-4 py-lg-5 bg-light">
+  <div class="container">
+    <div class="mb-4 rounded-4 p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%); box-shadow: 0 20px 40px rgba(28, 83, 142, 0.25);">
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+          <div class="d-inline-flex align-items-center gap-2 mb-2">
+            <small class="fw-semibold text-uppercase letter-spacing-1 opacity-75">Tableau de bord</small>
+          </div>
+          <h1 class="h2 h1-lg fw-bold mb-1">{{ salutation|default('Bonjour') }}, {{ app.user.prenom ?? '' }} {{ app.user.nom ?? '' }}</h1>
+          <p class="mb-0 opacity-75">Ravi de vous revoir !</p>
+        </div>
+        <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="height: 72px; width: 72px;">
+          <span class="fs-3 fw-bold text-white">{{ app.user.prenom|default('')|slice(0, 1) ~ app.user.nom|default('')|slice(0, 1) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+              <div>
+                <p class="text-uppercase fw-semibold text-muted mb-1">Événement(s) du jour</p>
+              </div>
+            </div>
+
+            {% if evenementsDuJour is not empty %}
+              <div class="row g-3">
+                {% for evenement in evenementsDuJour %}
+                  {% set site = evenement.sites|first %}
+                  <div class="col-12 col-md-6 col-lg-4">
+                    <div class="p-3 rounded-4 h-100 border bg-light">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">En cours</span>
+                        <i class="bi bi-calendar-event text-primary fs-4"></i>
+                      </div>
+                      <h3 class="h5 fw-bold mb-2">{{ evenement.nom }}</h3>
+                      <p class="mb-2 text-muted">
+                        <i class="bi bi-geo-alt me-2 text-primary"></i>
+                        {{ site is not null ? site.nom : 'Site à confirmer' }}
+                      </p>
+                      <p class="mb-0 text-muted"><i class="bi bi-clock me-2 text-primary"></i>
+                        {{ evenement.datedebut|date('d M') }} - {{ evenement.datefin|date('d M') }}
+                      </p>
+                      <div class="mt-3 d-flex flex-column gap-2">
+                        <a href="{{ path('accueil_suivi_photo') }}" class="btn btn-sm btn-primary rounded-pill d-flex align-items-center justify-content-center gap-2">
+                          <i class="bi bi-camera"></i> Faire un suivi photo
+                        </a>
+                        {% set clientId = evenement.leclient ? evenement.leclient.id : null %}
+                        {% set firstHall = evenement.leshalls|first %}
+                        {% set hallId = firstHall ? firstHall.id : null %}
+                        <a href="{{ path('app_suivi_journalier', { client: clientId, evenement: evenement.id, hall: hallId }) }}" class="btn btn-sm btn-outline-primary rounded-pill d-flex align-items-center justify-content-center gap-2">
+                          <i class="bi bi-recycle"></i> Mettre à jour le suivi biodéchet
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5">
+                <div class="mb-3">
+                  <i class="bi bi-calendar2-heart fs-1 text-primary"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">Aucun événement en cours aujourd'hui</h3>
+                <p class="text-muted mb-4">Revenez plus tard ou explorez la liste complète des événements à venir.</p>
+                <a class="btn btn-primary rounded-pill" href="{{ path('app_visu_evenement') }}">Explorer les événements</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <p class="text-uppercase text-muted fw-semibold mb-1">Actions principales</p>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="p-3 h-100 rounded-4 border">
+                  <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary fs-4 p-3 mb-3">
+                    <i class="bi bi-camera"></i>
+                  </div>
+                  <h3 class="h6 fw-bold">Suivi Photo</h3>
+                  <p class="text-muted">Documentez visuellement l'avancement sur le terrain et gardez une trace de vos interventions.</p>
+                  <a class="btn btn-link p-0 fw-semibold text-primary" href="{{ path('accueil_suivi_photo') }}">Accéder</a>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="p-3 h-100 rounded-4 border">
+                  <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-info bg-opacity-10 text-info fs-4 p-3 mb-3">
+                    <i class="bi bi-calendar3"></i>
+                  </div>
+                  <h3 class="h6 fw-bold">Événements</h3>
+                  <p class="text-muted">Consultez les événements à venir et passés avec tous les détails pratiques.</p>
+                  <a class="btn btn-link p-0 fw-semibold text-info" href="{{ path('app_visu_evenement') }}">Consulter</a>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="p-3 h-100 rounded-4 border">
+                  <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success fs-4 p-3 mb-3">
+                    <i class="bi bi-card-checklist"></i>
+                  </div>
+                  <h3 class="h6 fw-bold">Suivi Biodéchet</h3>
+                  <p class="text-muted">Mettez à jour les informations de collecte pour garantir un déroulé optimal.</p>
+                  <a class="btn btn-link p-0 fw-semibold text-success" href="{{ path('app_suivi_journalier') }}">Mettre à jour</a>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="p-3 h-100 rounded-4 border">
+                  <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-warning fs-4 p-3 mb-3">
+                    <i class="bi bi-folder2-open"></i>
+                  </div>
+                  <h3 class="h6 fw-bold">Documents</h3>
+                  <p class="text-muted">Centralisez et partagez les documents nécessaires pour vos missions.</p>
+                  <a class="btn btn-link p-0 fw-semibold text-warning" href="#">Ouvrir</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

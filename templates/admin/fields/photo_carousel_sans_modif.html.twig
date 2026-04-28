@@ -1,0 +1,68 @@
+{# templates/admin/fields/photo_carousel.html.twig #}
+
+
+{% set uniqueId = "modal" ~ random() %}
+<div id="{{uniqueId}}" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% set firstImageId = null %}
+        {% for im in field.value %}
+            {% if im.id is not empty %}
+                {% if loop.first %}
+                    {% set firstImageId = im.id %}
+                {% endif %}
+                <div class="carousel-item {% if loop.first %} active {% endif %}">
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#modalCarousel{{ firstImageId + 2 }}">
+                        <img src="{{ asset('uploads/' ~ im.nom) }}" class="d-block w-100 img-fluid" alt="Image">
+                    </a>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#{{uniqueId}}" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#{{uniqueId}}" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<!-- Modal avec carrousel intégré -->
+<div class="modal fade" id="modalCarousel{{ firstImageId + 2 }}" tabindex="-1" aria-labelledby="modalCarouselLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCarouselLabel">Aperçu des images</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+            </div>
+            <div class="modal-body">
+                <div id="modalCarouselInner{{ firstImageId + 2 }}" class="carousel slide" data-bs-ride="carousel" >
+                    <div class="carousel-inner">
+                        {% for im in field.value %}
+                            {% if im.id is not empty %}
+                                <div class="carousel-item {% if loop.first %} active {% endif %}">
+
+                                    <img src="{{ asset('uploads/' ~ im.nom) }}" class="d-block w-100 img-fluid" alt="Image">
+                                </div>
+
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#modalCarouselInner{{ firstImageId + 2 }}" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#modalCarouselInner{{ firstImageId + 2 }}" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'inventaire - REUP{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h3 mb-0">Modifier l'inventaire: {{ inventaire.titre }}</h1>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="evenement">Événement</label>
+                            <select name="evenement" id="evenement" class="form-control" required>
+                                <option value="">Sélectionner un événement</option>
+                                {% for evenement in evenements %}
+                                    <option value="{{ evenement.id }}" {% if inventaire.evenement and inventaire.evenement.id == evenement.id %}selected{% endif %}>
+                                        {{ evenement.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="hall">Hall</label>
+                            <select name="hall" id="hall" class="form-control" required>
+                                <option value="">Sélectionner un hall</option>
+                                {% for hall in halls %}
+                                    <option value="{{ hall.id }}" {% if inventaire.hall and inventaire.hall.id == hall.id %}selected{% endif %}>
+                                        {{ hall.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="localisation">Localisation</label>
+                            <input type="text" name="localisation" id="localisation" class="form-control" value="{{ inventaire.localisation }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="titre">Titre</label>
+                            <input type="text" name="titre" id="titre" class="form-control" value="{{ inventaire.titre }}" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="quantiteDebut">Quantité Début</label>
+                            <input type="number" name="quantiteDebut" id="quantiteDebut" class="form-control" min="0" value="{{ inventaire.quantiteDebut }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="quantiteFin">Quantité Fin</label>
+                            <input type="number" name="quantiteFin" id="quantiteFin" class="form-control" min="0" value="{{ inventaire.quantiteFin }}" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    <a href="{{ path('app_inventaire_catalogue_show', {'id': inventaire.id}) }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

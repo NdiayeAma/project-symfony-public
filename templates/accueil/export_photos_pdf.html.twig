@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Export des photos</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css?family=Barlow:700&display=swap');
+        .image-container {
+            overflow: hidden;
+            width: 100%;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f5f5;
+            border-radius: 8px 8px 0 0;
+            margin: 0;
+            padding: 0;
+        }
+        .logo-container img {
+            height: 75px;
+            width: auto;
+            margin: 0 10px;
+        }
+        .header {
+            width: 100%;
+            padding: 10px;
+            background-color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        p {
+            margin-bottom: 0;
+        }
+        .card-title {
+            margin: 0 0 5px 0;
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+        .thumbnail {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            margin: auto;
+        }
+        .page-footer {
+            bottom: 45px;
+            right: 10px;
+            text-align: right;
+            font-size: 12px;
+            color: #000;
+        }
+        @page {
+            margin: 50px;
+        }
+        body {
+            margin: 0px;
+        }
+        .card {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-body {
+            padding: 10px;
+            margin: 0;
+            background-color: #ffffff;
+        }
+        .card-text {
+            margin: 0;
+        }
+        .fieldsetcustom {
+            border: none;
+            padding: 15px;
+            margin: 20px 0;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+            margin: 0 -10px;
+            table-layout: fixed;
+        }
+        h1, h2 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .table td {
+            padding: 0;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+            vertical-align: top;
+            width: 33.33%;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            height: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            margin-top: 30px;
+            background: white;
+        }
+        .header-logo-cell {
+            width: 200px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .header-logo-img {
+            height: 100px;
+        }
+        .header-title-cell {
+            text-align: center;
+            vertical-align: middle;
+            width: auto;
+        }
+        .main-title {
+            font-family: 'Barlow', Arial, sans-serif;
+            font-size: 18pt;
+            font-weight: bold;
+            color: #222;
+            letter-spacing: 0;
+            margin-bottom: 10px;
+            text-align: center;
+            width: 100%;
+        }
+        .report-date {
+            font-family: 'Barlow', Arial, sans-serif;
+            font-size: 15pt;
+            color: #444;
+            font-weight: normal;
+            text-align: center;
+            letter-spacing: 0;
+        }
+        .page-footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #000;
+        }
+        .footer-legal {
+            width: 100%;
+            text-align: center;
+            font-family: 'Barlow', Arial, sans-serif;
+            font-size: 8px;
+            color: #444;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            padding: 10px 0;
+            letter-spacing: 0;
+        }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                <img src="{{ base64Image2 }}" alt="Logo Société 2" class="header-logo-img">
+            </td>
+            <td class="header-title-cell">
+                <div class="main-title">RAPPORT JOURNALIER</div>
+                <div class="report-date">
+                    {% for suiviData in photosBySuivi|slice(0, 1) %}
+                        {{ suiviData.suivi.evenement.nom }}
+                    {% endfor %}
+                </div>
+                
+                <div class="report-date" style="font-size: 12pt; margin-top: 5px;">
+                     {{ datedujour }}
+                </div>
+            </td>
+            <td class="header-logo-cell"></td>
+        </tr>
+    </table>
+    <span style="font-size: 15pt; font-weight: bold; color: #222; letter-spacing: 0;font-family: 'Barlow';">Suivi photo :</span>
+    <div class="container">
+        {% for suiviData in photosBySuivi %}
+            <div class="fieldsetcustom">
+                <p><strong>Localisation:</strong> {{ suiviData.suivi.typeLocalisation.value }} - {{ suiviData.suivi.localisation }}</p>
+                <p><strong>Commentaire :</strong><br>{{ suiviData.suivi.commentaire|nl2br }}</p>
+
+                <table class="table">
+                    <tbody>
+                        {% for photo in suiviData.photos %}
+                            {% if loop.index0 % 3 == 0 %}
+                                <tr>
+                            {% endif %}
+                            <td>
+                                <div class="card">
+                                    <div class="image-container">
+                                        <img src="{{ photo.base64String }}" class="card-img-top thumbnail" alt="Image">
+                                    </div>
+                                    <div class="card-body">
+                                        {% if photo.titre %}
+                                            <h5 class="card-title">{{ photo.titre }}</h5>
+                                        {% endif %}
+                                        {% if photo.commentaire %}
+                                            <p>Commentaires :</p>
+                                            <p class="card-text">{{ photo.commentaire|nl2br }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            {% if loop.index0 % 3 == 2 %}
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                        {% if suiviData.photos|length % 3 != 0 %}
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+
+
+    <div class="footer-legal">
+        Code NAF (APE) 3821Z - N° RCS 920 511 557 - Paris - SAS au capital social de 5000 € - Siret : 92051155700018 - N° TVA FR70920511557
+    </div>
+</body>
+</html> 

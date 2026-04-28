@@ -1,0 +1,113 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Liste des demandes de réemploi{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="mb-3">
+        <a href="{{ path('app_evenement_detail', {'id': evenement.id}) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à l'événement
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h4 mb-0">Demandes de réemploi pour {{ evenement.nom }}</h2>
+        </div>
+        <div class="card-body">
+            <form method="get" class="mb-4">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="hall">Hall</label>
+                            <select name="hall" id="hall" class="form-control">
+                                <option value="">Tous les halls</option>
+                                {% for hall in halls %}
+                                    <option value="{{ hall.id }}" {% if selectedHall == hall.id %}selected{% endif %}>
+                                        {{ hall.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="stand">Stand</label>
+                            <input type="text" name="stand" id="stand" class="form-control" value="{{ selectedStand }}" placeholder="Numéro de stand">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="sort">Trier par</label>
+                            <select name="sort" id="sort" class="form-control">
+                                <option value="id_desc" {% if sort == 'id_desc' %}selected{% endif %}>ID (Décroissant)</option>
+                                <option value="id_asc" {% if sort == 'id_asc' %}selected{% endif %}>ID (Croissant)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter"></i> Filtrer
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {% if fiches_deco|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Entreprise</th>
+                                <th>Exposant</th>
+                                <th>Contact</th>
+                                <th>Téléphone</th>
+                                <th>Hall</th>
+                                <th>Stand</th>
+                                <th>Montage</th>
+                                <th>Démontage</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fiche in fiches_deco %}
+                                <tr>
+                                    <td>{{ fiche.nom }}</td>
+                                    <td>{{ fiche.nomExposant }}</td>
+                                    <td>{{ fiche.contact }}</td>
+                                    <td>{{ fiche.telephone }}</td>
+                                    <td>{{ fiche.hall ? fiche.hall.nom : 'Non spécifié' }}</td>
+                                    <td>{{ fiche.numeroStand }}</td>
+                                    <td>
+                                        {% if fiche.reemploiMontage %}
+                                            <span class="badge bg-success">Oui</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Non</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if fiche.reemploiDemontage %}
+                                            <span class="badge bg-success">Oui</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Non</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('app_fiche_reemploi_detail', {'id': fiche.id}) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> Détails
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    Aucune demande de réemploi pour cet événement.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

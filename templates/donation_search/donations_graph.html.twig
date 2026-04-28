@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphique des Donations{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <h1>Suivi de la sensibilisation par Hall</h1>
+
+        <!-- Canvas pour le graphique -->
+        <canvas id="myChart" width="400" height="200"></canvas>
+        
+        <!-- Bouton pour capturer et télécharger l'image -->
+        <button id="capture" class="btn btn-success">Capturer et télécharger l'image</button>
+        <a id="downloadLink" class="btn btn-primary" style="display:none;" download="graphique_donations.png">Télécharger l'image</a>
+    </div>
+
+    <!-- Charger Chart.js et le plugin Datalabels -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
+
+    <script>
+        // Fonction pour obtenir la date du jour au format souhaité
+        function getFormattedDate() {
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return today.toLocaleDateString('fr-FR', options);
+        }
+
+        // Créer le graphique avec les données des donations et des objectifs
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ chartData.labels | json_encode | raw }},
+                datasets: [
+                    {
+                        label: 'Formulaires RSE complétés',
+                        data: {{ chartData.donations | json_encode | raw }},
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    },
+                   /* {
+                        label: 'Nombre d\'exposants',
+                        data: {{ chartData.objectives | json_encode | raw }},
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    },*/
+                    {
+                    label: 'Promesses dons',  
+                    data: {{ chartData.acceptedDonations | json_encode | raw }},
+                    backgroundColor: 'rgba(153, 102, 255, 0.2)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                plugins: {
+                    datalabels: {
+                        color: 'black',  // Couleur du texte des labels
+                        anchor: 'end',
+                        align: 'top',
+                        font: {
+                            weight: 'bold'
+                        },
+                        formatter: function(value, context) {
+                            return value;  // Retourne la valeur de chaque barre
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Fonction pour capturer et télécharger l'image avec un fond blanc et ajouter un titre et une date
+        document.getElementById('capture').addEventListener('click', function() {
+            const canvas = document.getElementById('myChart');
+            const ctx = canvas.getContext('2d');
+
+            // Créer un canvas temporaire avec un fond blanc
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height + 50; // Ajout d'espace pour le titre et la date
+
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.fillStyle = 'white';  // Définit le fond blanc
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+            // Ajouter le titre
+            tempCtx.fillStyle = 'black';
+            tempCtx.font = 'bold 16px Arial';
+            tempCtx.textAlign = 'center';
+            tempCtx.fillText('Suivi de la sensibilisation  par Hall', tempCanvas.width / 2, 20);
+
+            // Ajouter la date
+            const date = getFormattedDate();
+            tempCtx.font = 'italic 12px Arial';
+            tempCtx.fillText(date, tempCanvas.width / 2, 40);
+
+            // Dessiner l'image du graphique par-dessus le fond blanc et sous le titre
+            tempCtx.drawImage(canvas, 0, 50);
+
+            // Convertir le canvas temporaire en image et permettre le téléchargement
+            const imgData = tempCanvas.toDataURL('image/png');
+
+            const downloadLink = document.getElementById('downloadLink');
+            downloadLink.href = imgData;
+            downloadLink.style.display = 'inline';
+            downloadLink.click();
+        });
+    </script>
+{% endblock %}

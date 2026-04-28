@@ -1,0 +1,183 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Inventaires{% endblock %}
+
+{% block body %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggles = document.querySelectorAll('.column-toggle');
+            const table = document.getElementById('inventaireTable');
+
+            toggles.forEach(toggle => {
+                toggle.addEventListener('change', function () {
+                    const columnIndex = toggle.getAttribute('data-column');
+                    const cells = table.querySelectorAll(`th:nth-child(${columnIndex}), td:nth-child(${columnIndex})`);
+
+                    cells.forEach(cell => {
+                        cell.style.display = toggle.checked ? '' : 'none';
+                    });
+                });
+            });
+        });
+    </script>
+
+    <style>
+        #column-selector {
+            margin-bottom: 20px;
+        }
+
+        #column-selector label {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table {
+            white-space: nowrap;
+        }
+
+        .img-thumbnail {
+            width: 50px;
+            height: auto;
+        }
+
+        .carousel-inner img {
+            max-height: 400px;
+            object-fit: cover;
+        }
+    </style>
+
+    <h1>Liste des Inventaires</h1>
+
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="columnDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            Colonnes à afficher
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="columnDropdown">
+            {% for column, label in {
+                1: 'ID',
+                2: 'Image',
+                3: 'Longueur',
+                4: 'Largeur',
+                5: 'Hauteur',
+                6: 'Diamètre',
+                7: 'Unité Diamètre',
+                8: 'Matériaux',
+                9: 'Poids',
+                10: 'Don à',
+                11: 'État',
+                12: 'Conditionnement',
+                13: 'Risques Précautions',
+                14: 'Étape',
+                15: 'Quantité',
+                16: 'Unité Quantité',
+                17: 'Actions',
+                18: 'Provenance',
+            } %}
+                <li>
+                    <label class="dropdown-item">
+                        <input type="checkbox" class="column-toggle" data-column="{{ column }}" checked>
+                        {{ label }}
+                    </label>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{{ path('inventaire_export_pdf', { 'filtre': filtre , 'material': material , 'event': event ? event.id : 'Tous'}) }}" class="btn btn-secondary">Exporter en PDF</a>
+    </div>
+
+    <div class="table-responsive">
+        <table id="inventaireTable" class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Longueur</th>
+                <th>Largeur</th>
+                <th>Hauteur</th>
+                <th>Diamètre</th>
+                <th>Unité Diamètre</th>
+                <th>Matériaux</th>
+                <th>Poids</th>
+                <th>Don à</th>
+                <th>État</th>
+                <th>Description</th>
+                <th>Conditionnement</th>
+                <th>Risques Précautions</th>
+                <th>Étape</th>
+                <th>Quantité</th>
+                <th>Unité Quantité</th>
+                <th>Actions</th>
+                <th>Provenance</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for inventaire in inventaires %}
+                <tr>
+                    <td>{{ inventaire.id }}</td>
+                    <td>
+                        {% if inventaire.image|length > 0 %}
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#carouselModal{{ inventaire.id }}">
+                                <img src="{{ asset('uploads/' ~ inventaire.image|first.nom) }}" alt="Image" class="img-thumbnail">
+                            </a>
+
+                            <!-- Modal for Carousel -->
+                            <div class="modal fade" id="carouselModal{{ inventaire.id }}" tabindex="-1" aria-labelledby="carouselModalLabel{{ inventaire.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="carouselModalLabel{{ inventaire.id }}">Images de l'Inventaire {{ inventaire.id }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="carousel{{ inventaire.id }}" class="carousel slide" data-bs-ride="carousel">
+                                                <div class="carousel-inner">
+                                                    {% for image in inventaire.image %}
+                                                        <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                                            <img src="{{ asset('uploads/' ~ image.nom) }}" class="d-block w-100" alt="Image">
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                                <button class="carousel-control-prev" type="button" data-bs-target="#carousel{{ inventaire.id }}" data-bs-slide="prev">
+                                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                    <span class="visually-hidden">Previous</span>
+                                                </button>
+                                                <button class="carousel-control-next" type="button" data-bs-target="#carousel{{ inventaire.id }}" data-bs-slide="next">
+                                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                    <span class="visually-hidden">Next</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            Pas d'image
+                        {% endif %}
+                    </td>
+                    <td>{{ inventaire.longueur }}</td>
+                    <td>{{ inventaire.largeur }}</td>
+                    <td>{{ inventaire.hauteur }}</td>
+                    <td>{{ inventaire.diametre }}</td>
+                    <td>{{ inventaire.uniteDiametre }}</td>
+                    <td>{{ inventaire.materiaux }}</td>
+                    <td>{{ inventaire.poids }}</td>
+                    <td>{{ inventaire.marque }}</td>
+                    <td>{{ inventaire.etat }}</td>
+                    <td>{{ inventaire.description }}</td>
+                    <td>{{ inventaire.conditionnement }}</td>
+                    <td>{{ inventaire.risquesPrecautions }}</td>
+                    <td>{{ inventaire.etape }}</td>
+                    <td>{{ inventaire.quantite }}</td>
+                    <td>{{ inventaire.uniteQuantite }}</td>
+                    <td>{{ inventaire.actions }}</td>
+                    <td>{{ inventaire.provenance ? inventaire.provenance.nom : 'Non défini' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

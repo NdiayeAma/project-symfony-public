@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'événement{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <!-- Bloc unique : infos + stats + actions + docs -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6 d-flex gap-3">
+                    {% if imageUrl %}
+                        <div class="flex-shrink-0">
+                            <img src="{{ imageUrl }}" alt="Logo {{ evenement.nom }}" style="max-height: 72px;">
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h1 class="h4 mb-1">{{ evenement.nom }}</h1>
+                        <p class="mb-1 text-muted">
+                            <strong>Client :</strong> {{ evenement.leclient.nom }}
+                        </p>
+                        <p class="mb-1 text-muted">
+                            <strong>Sites :</strong>
+                            {% for site in evenement.sites %}
+                                {{ site.nom }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                        <p class="mb-0 text-muted">
+                            <strong>Dates :</strong>
+                            du {{ evenement.datedebut|date('d/m/Y') }} au {{ evenement.datefin|date('d/m/Y') }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    {% if halls is not empty %}
+                        <p class="mb-1 text-muted"><strong>Halls :</strong></p>
+                        <p class="mb-0">
+                            {% for hall in halls %}
+                                <span class="badge bg-light text-dark border me-1 mb-1">{{ hall.nom }}</span>
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-3">
+                    {% if totalStands is defined %}
+                        <p class="mb-1 text-muted">
+                            <strong>Progression de sensibilisation</strong>
+                        </p>
+                        <p class="mb-1">
+                            {{ progressionPourcentage }}% ({{ sensibilisesTotal }}/{{ totalStands }})
+                        </p>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success"
+                                 role="progressbar"
+                                 style="width: {{ progressionPourcentage }}%;"
+                                 aria-valuenow="{{ progressionPourcentage }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    {% if evenement.documents|length > 0 %}
+                        <h2 class="h6 mb-2">Documents</h2>
+                        <ul class="list-group list-group-flush">
+                            {% for document in evenement.documents %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span>{{ document.titre }}</span>
+                                    <a href="{{ path('app_document_download', {'id': document.id}) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        Télécharger
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mb-0">Aucun document associé pour le moment.</p>
+                    {% endif %}
+                    
+                   
+                </div>
+
+                <div class="col-md-6">
+                    <h2 class="h6 mb-2">Fonctionnalités</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if evenement.SuiviBiodechet %}
+                            <a href="{{ path('app_suivi_journalier', {
+                                'evenement': evenement.id,
+                                'client': evenement.leclient ? evenement.leclient.id : null,
+                                'hall': evenement.sites|first ? evenement.sites|first.id : null,
+                                'date': "now"|date('Y-m-d')
+                            }) }}" class="btn btn-success">
+                                Biodechet
+                            </a>
+                        {% endif %}
+                        {% if evenement.InventaireCtalogue %}
+                            <a href="{{ path('app_inventaire_catalogue_evenement', {'id': evenement.id}) }}" class="btn btn-info">
+                                Inventaire Catalogue
+                            </a>
+                        {% endif %}
+                        {% if evenement.id == 54 %}
+                            <a href="{{ path('app_fiche_deco', {'id': evenement.id}) }}" class="btn btn-warning">
+                                Fiche Déco
+                            </a>
+                            <a href="{{ path('app_fiche_reemploi') }}" class="btn btn-danger">
+                                Liste Réemploi
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if evenement.Reemploi %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h2 class="h6 mb-0">Réemploi – Exposants</h2>
+            </div>
+            <div class="card-body pt-0">
+                {% include 'exposant/_selection_block.html.twig' with {'guideQrCode': guideQrCode ?? 'beifF7'} %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

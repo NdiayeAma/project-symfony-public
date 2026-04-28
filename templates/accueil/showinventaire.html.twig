@@ -1,0 +1,377 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+    <head>
+        <!-- Inclure Bootstrap JS -->
+        <!-- Inclure MDB JS -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('student-form');
+                const password = document.getElementById('loginPassword');
+                const repeatPassword = document.getElementById('repeatPassword');
+                const password2 = document.getElementById('registerPassword');
+                const repeatPassword2 = document.getElementById('registerRepeatPassword');
+                const errorMessage = document.getElementById('error-message');
+                const errorMessage2 = document.getElementById('error-message2');
+
+                form.addEventListener('submit', function (event) {
+                    if (password2 && password2.value !== repeatPassword2.value) {
+                        event.preventDefault();
+                        errorMessage2.style.display = 'block';
+                    } else {
+                        errorMessage2.style.display = 'none';
+                    }
+                });
+
+                // Mettre à jour la prévisualisation de la couleur
+                const colorPicker = document.querySelectorAll('input[type="color"]');
+                colorPicker.forEach(picker => {
+                    picker.addEventListener('input', function() {
+                        const colorPreview = picker.nextElementSibling;
+                        colorPreview.style.backgroundColor = picker.value;
+                    });
+                });
+
+                // Rendre les pills toujours cliquables
+                const pills = document.querySelectorAll('.nav-link');
+                pills.forEach(pill => {
+                    pill.addEventListener('click', function (event) {
+                        pills.forEach(p => p.classList.remove('active'));
+                        event.target.classList.add('active');
+                    });
+                });
+            });
+            document.addEventListener('DOMContentLoaded', function () {
+                const pills = document.querySelectorAll('.nav-link');
+
+                pills.forEach(pill => {
+                    pill.addEventListener('show.bs.tab', function (event) {
+                        const currentTab = document.querySelector('.tab-pane.active');
+                        const requiredFields = currentTab.querySelectorAll('[required]');
+                        let isValid = true;
+
+                        requiredFields.forEach(field => {
+                            if (!field.value.trim()) {
+                                isValid = false;
+                                field.classList.add('is-invalid'); // Met en surbrillance les champs non remplis
+                            } else {
+                                field.classList.remove('is-invalid');
+                            }
+                        });
+
+                        if (!isValid) {
+                            event.preventDefault(); // Bloque le changement d'onglet
+                            pill.classList.add('blocked'); // Retour visuel pour le bouton bloqué
+                            setTimeout(() => pill.classList.remove('blocked'), 1000); // Retire la classe après 1 seconde
+                        }
+                    });
+                });
+
+                // Validation en temps réel pour tous les champs requis
+                document.querySelectorAll('[required]').forEach(field => {
+                    // Validation au focus perdu
+                    field.addEventListener('blur', function () {
+                        if (!field.checkValidity()) {
+                            field.classList.add('is-invalid');
+                        } else {
+                            field.classList.remove('is-invalid');
+                        }
+                    });
+
+                    // Retrait de l'erreur dès que l'utilisateur corrige
+                    field.addEventListener('input', function () {
+                        if (field.checkValidity()) {
+                            field.classList.remove('is-invalid');
+                        }
+                    });
+                });
+            });
+
+
+
+
+        </script>
+    </head>
+    <style>
+        /* Assurer que les boutons ne changent pas de taille lors du clic */
+        .btn-primary {
+            transform: none !important; /* Pas de transformation */
+            box-shadow: none !important; /* Pas d'ombre portée */
+            outline: none; /* Pas de contour */
+        }
+
+        /* Ajuster le comportement des états focus et actif */
+        .btn-primary:focus, .btn-primary:active {
+            transform: none !important; /* Pas de transformation */
+            box-shadow: none !important; /* Pas d'ombre portée */
+        }
+
+        /* Assurer une largeur fixe pour le bouton */
+        .btn-container .btn {
+            width: auto; /* Ajuste la largeur */
+            padding: 0.375rem 0.75rem; /* Ajuste le padding */
+        }
+        .is-invalid {
+            border-color: red;
+        }
+        .nav-link.blocked {
+            background-color: #f8d7da; /* Rouge clair pour signaler un blocage */
+            color: #721c24; /* Texte adapté */
+        }
+
+    </style>
+
+
+
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <!-- Pills navs -->
+
+
+                <!-- Pills content -->
+                <form id="student-form" action="{{ path('app_ajouter_inventaire') }}" method="post" enctype="multipart/form-data">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="pills-login" role="tabpanel" aria-labelledby="tab-login">
+                            <p class="text-center" style="color: #0d6efd">Attributs :</p>
+
+                                     <div class="mb-4 text-center d-flex flex-column align-items-center">
+                                <label class="form-label text-center" for="description">Photo du produit</label>
+                                <input type="file" id="photoproduit" name="photoproduit[]" class="form-control"  multiple><br>
+                                </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="longueur">Longueur</label>
+                                        <input type="number" step="0.01" name="longueur" class="form-control" required title="Veuillez entrer un nombre valide" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="largeur">Largeur</label>
+                                        <input type="number" step="0.01" name="largeur" class="form-control" required title="Veuillez entrer un nombre valide" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="hauteur">Hauteur</label>
+                                        <input type="number" step="0.01" name="hauteur" class="form-control"  title="Veuillez entrer un nombre valide" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div data-mdb-input-init class="form-outline">
+                                        <label class="form-label" for="diametre">Diamètre</label>
+                                        <input type="number" step="0.01" name="diametre" class="form-control" title="Veuillez entrer un nombre valide" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div data-mdb-input-init class="form-outline">
+                                        <label class="form-label" for="unite">Unité</label>
+                                        <select id="unite" name="unite-diametre" class="form-select">
+                                            <option value="Millimètre">Millimètre</option>
+                                            <option value="Centimètre">Centimètre</option>
+                                            <option value="Mètre">Mètre</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sélecteur de couleur -->
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="designation">Désignation</label>
+                                        <input type="text" name="designation" class="form-control" required />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="materiaux">Matériaux</label>
+                                        <input type="text" name="materiaux" class="form-control" required />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="categorie">Catégorie</label>
+                                        <select id="categorie" name="categorie" class="form-select">
+                                            <option value="Bois">Bois</option>
+                                            <option value="Métal">Métal</option>
+                                            <option value="Mobilier">Mobilier</option>
+                                            <option value="Textile">Textile</option>
+                                            <option value="Plastiques/polymères">Plastiques/polymères</option>
+                                            <option value="Minéral/Roche">Minéral/Roche</option>
+                                            <option value="Mixte/composite">Mixte/composite</option>
+                                            <option value="Divers">Divers</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div class="d-flex align-items-center">
+                                        <label class="form-label me-2" for="colorPicker1">Choisissez une couleur</label>
+                                        <input type="color" id="colorPicker1" name="color1" class="form-control form-control-color" value="#563d7c">
+                                        <div class="colorPreview" style="width: 40px; height: 40px; margin-left: 10px; background-color: #563d7c;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="marque">Don à</label>
+                                        <input type="text" name="marque" class="form-control"  />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="poids">Poids (kg)</label>
+                                        <input type="number" step="0.01" name="poids" class="form-control"  title="Veuillez entrer un nombre valide" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div>
+                                        <label class="form-label" for="etat">État</label>
+                                        <select id="etat" name="etat" class="form-select" required>
+                                            <option value="Neuf">Neuf</option>
+                                            <option value="Très bon état">Très bon état</option>
+                                            <option value="Bon état">Bon état</option>
+                                            <option value="Etat correct">Etat correct</option>
+                                            <option value="Mauvais état">Mauvais état</option>
+                                            <option value="Trés Mauvais état">Trés Mauvais état</option>
+                                            <option value="Occasion">Occasion</option>
+                                            <option value="Reconditionné">Reconditionné</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-4">
+                                <label class="form-label" for="description">Description et commentaires</label>
+                                <textarea name="description" id="description" class="form-control" ></textarea>
+                            </div>
+
+                            <!-- Error message -->
+                            <div class="mb-4">
+                                <p id="error-message" style="display: none; color: red;">Les deux mots de passe ne correspondent pas.</p>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="pills-register" role="tabpanel" aria-labelledby="tab-register">
+                            <p class="text-center" style="color: #0d6efd">Diagnostic :</p>
+
+                            <!-- Sélecteurs -->
+
+                            <div class="mb-4">
+                                <label class="form-label" for="conditionnement">Conditionnement</label>
+                                <textarea id="conditionnement" name="conditionnement" class="form-control"></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="risquesPrecautions">Risques et précautions</label>
+                                <textarea id="risquesPrecautions" name="risquesPrecautions" class="form-control"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="pills-actions" role="tabpanel" aria-labelledby="tab-actions">
+                            <p class="text-center" style="color: #0d6efd">Actions :</p>
+
+                            <!-- Select Etape -->
+                            <div class="mb-4">
+                                <label class="form-label" for="etape">Étape</label>
+                                <select id="etape" name="etape" class="form-select" required>
+                                    <option value="diagnostic">Diagnostic</option>
+                                    <option value="traitement">Traitement</option>
+                                    <option value="en_vente">En Vente</option>
+                                    <option value="sortie">Sortie</option>
+                                </select>
+                            </div>
+
+                            <!-- Quantité et Unité -->
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label" for="quantite">Quantité</label>
+                                    <input type="number" id="quantite" name="quantite" class="form-control" required />
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label" for="unite">Unité</label>
+                                    <select id="unite" name="unite-quantite" class="form-select" required>
+                                        <option value="unite" selected>Unité</option>
+                                        <option value="centimetre">Centimètre</option>
+                                        <option value="millimetre">Millimètre</option>
+                                        <option value="metre">Mètre</option>
+                                        <option value="metre_carre">Mètre Carré</option>
+                                        <option value="metre_cube">Mètre Cube</option>
+                                        <option value="kg">Kg</option>
+                                        <option value="tonne">Tonne</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="mb-4">
+                                <label class="form-label" for="actions">Actions</label>
+                                <select id="actions" name="actions" class="form-select" required>
+                                    <option value="Disponible">Disponible</option>
+                                    <option value="Réservé">Réservé</option>
+                                    <option value="Pas disponible">Pas disponible</option>
+                                    <option value="Reconditionné">Reconditionné</option>
+                                    <option value="Réparé">Réparé</option>
+                                    <option value="Utilisé">Utilisé</option>
+                                    <option value="Vendu">Vendu</option>
+                                    <option value="Recyclé">Recyclé</option>
+                                    <option value="Donné">Donné</option>
+                                    <option value="Jeté">Jeté</option>
+                                    <option value="Fusionné">Fusionné</option>
+                                </select>
+                            </div>
+
+
+
+                            <!-- Localisation -->
+                            <div class="mb-4">
+                                <label class="form-label" for="localisation">Localisation</label>
+                                <select id="localisation" name="localisation" class="form-select" required>
+                                    <!-- Remplacez les options ci-dessous par les localisations réelles disponibles -->
+                                    {% for site in sites %}
+                                        <option value="{{ site.id }}">{{ site.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="evenement">Evenement</label>
+                                <select id="evenement" name="evenement" class="form-select" required>
+                                    <!-- Remplacez les options ci-dessous par les localisations réelles disponibles -->
+                                    {% for evenement in evenements %}
+                                        <option value="{{ evenement.id }}">{{ evenement.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Submit button -->
+                            <div class="btn-container">
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="tab-login" data-bs-toggle="pill" href="#pills-login" role="tab" aria-controls="pills-login" aria-selected="true">Attributs</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="tab-register" data-bs-toggle="pill" href="#pills-register" role="tab" aria-controls="pills-register">Diagnostic</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="tab-actions" data-bs-toggle="pill" href="#pills-actions" role="tab" aria-controls="pills-actions">Actions</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

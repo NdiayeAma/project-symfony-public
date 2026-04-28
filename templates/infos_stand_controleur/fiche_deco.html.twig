@@ -1,0 +1,320 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+{% block title %}Fiche Déco{% endblock %}
+
+{% block body %}
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 0;
+                background-color: rgb(239, 231, 243);
+                transition: background-color 0.5s ease;
+            }
+
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #ffffff;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .header img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 8px;
+                border: 2px solid #ddd;
+            }
+
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 20px;
+                color: #333;
+                text-align: center;
+            }
+
+            .form-label {
+                font-size: 0.9em;
+                color: #555;
+                margin-bottom: 5px;
+            }
+
+            .form-control, .form-select {
+                width: 100%;
+                margin-bottom: 15px;
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                background-color: #f9f9f9;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .checkbox-group {
+                margin-top: 10px;
+                margin-bottom: 20px;
+            }
+
+            .form-check {
+                margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+            }
+
+            .form-check-input {
+                margin-right: 10px;
+            }
+
+            .btn-primary {
+                background-color: #3565AE;
+                border-color: #3565AE;
+                color: #fff;
+                padding: 15px 30px;
+                font-size: 1.1em;
+                border-radius: 8px;
+                border: none;
+                transition: background-color 0.3s ease, transform 0.3s ease;
+            }
+
+            .btn-primary:hover {
+                background-color: #2a4f8a;
+                transform: scale(1.05);
+            }
+
+            .alert {
+                padding: 15px;
+                margin-bottom: 20px;
+                border: 1px solid transparent;
+                border-radius: 4px;
+            }
+
+            .alert-success {
+                color: #3c763d;
+                background-color: #dff0d8;
+                border-color: #d6e9c6;
+            }
+
+            .section-title {
+                font-weight: bold;
+                margin-top: 20px;
+                margin-bottom: 10px;
+            }
+
+            .floating-home-button {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                background-color: #3565AE;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 25px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-decoration: none;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                transition: transform 0.3s ease, background-color 0.3s ease;
+                z-index: 1000;
+                font-size: 16px;
+                font-weight: bold;
+                min-width: 100px;
+            }
+
+            .floating-home-button:hover {
+                transform: scale(1.1);
+                background-color: #2a4f8a;
+            }
+
+            textarea {
+                min-height: 100px;
+                resize: vertical;
+            }
+        </style>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var flashMessage = document.getElementById("flash-message");
+                if (flashMessage) {
+                    setTimeout(function() {
+                        flashMessage.style.transition = "opacity 1s ease-out";
+                        flashMessage.style.opacity = "0";
+                        setTimeout(function() {
+                            flashMessage.style.display = "none";
+                        }, 1000);
+                    }, 3000);
+                }
+
+                // Fonction pour extraire la couleur dominante de l'image
+                function getDominantColor(image) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    const width = image.width;
+                    const height = image.height;
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    context.drawImage(image, 0, 0, width, height);
+
+                    const imageData = context.getImageData(0, 0, width, height);
+                    const data = imageData.data;
+                    const colorCounts = {};
+
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i];
+                        const g = data[i + 1];
+                        const b = data[i + 2];
+                        const color = `${r},${g},${b}`;
+
+                        if (colorCounts[color]) {
+                            colorCounts[color]++;
+                        } else {
+                            colorCounts[color] = 1;
+                        }
+                    }
+
+                    let maxCount = 0;
+                    let dominantColor = '239, 231, 243';
+
+                    for (const color in colorCounts) {
+                        if (colorCounts[color] > maxCount) {
+                            maxCount = colorCounts[color];
+                            dominantColor = color;
+                        }
+                    }
+
+                    return dominantColor;
+                }
+
+                function adjustColorBrightness(color, factor) {
+                    const [r, g, b] = color.split(',').map(Number);
+                    return `${Math.min(255, Math.max(0, Math.round(r * factor)))}, 
+                            ${Math.min(255, Math.max(0, Math.round(g * factor)))}, 
+                            ${Math.min(255, Math.max(0, Math.round(b * factor)))}`;
+                }
+
+                const eventImage = document.querySelector('.header img');
+                if (eventImage) {
+                    eventImage.onload = function() {
+                        const dominantColor = getDominantColor(this);
+                        const adjustedColor = adjustColorBrightness(dominantColor, 1.2);
+                        document.body.style.backgroundColor = `rgb(${adjustedColor})`;
+                    };
+
+                    if (eventImage.complete) {
+                        eventImage.onload();
+                    }
+                }
+            });
+        </script>
+    </head>
+
+    <div class="container">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" id="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="header">
+            <img src="{{ imageUrl }}" alt="Image de l'événement">
+        </div>
+
+        <h1>Fiche Déco - {{ evenement.nom }}</h1>
+
+        <form method="post" action="{{ path('save_fiche_deco') }}">
+            <input type="hidden" name="evenement" value="{{ evenement.id }}">
+            
+            <div class="form-group">
+                <label for="entreprise" class="form-label">Nom de l'entreprise / société :</label>
+                <input type="text" id="entreprise" name="fiche[entreprise]" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="nom_exposant" class="form-label">Nom de l'exposant :</label>
+                <input type="text" id="nom_exposant" name="fiche[nom_exposant]" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact" class="form-label">Nom du contact sur site :</label>
+                <input type="text" id="contact" name="fiche[contact]" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="telephone" class="form-label">Téléphone du contact :</label>
+                <input type="tel" id="telephone" name="fiche[telephone]" class="form-control" 
+                       pattern="^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,4}[-\s.]?[0-9]{1,9}$"
+                       title="Veuillez entrer un numéro de téléphone valide (format international accepté)"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="hall" class="form-label">Zone</label>
+                <select id="hall" name="fiche[hall]" class="form-select" required>
+                    <option value="">Choisir une zone</option>
+                    {% if evenement %}
+                        {% for hall in evenement.leshalls %}
+                            <option value="{{ hall.id }}">{{ hall.nom }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="allee_stand" class="form-label">Allée & Numéro de stand :</label>
+                <input type="text" id="allee_stand" name="fiche[allee_stand]" class="form-control" required>
+            </div>
+            
+            <div class="section-title">♻️ Souhaitez-vous participer à l'opération de réemploi des matériaux avec RE'UP ?</div>
+            
+            <div class="form-group">
+                <div class="section-title">✅ Lors du montage :</div>
+                <div class="checkbox-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="fiche[reemploi_montage]" id="montage_oui" value="oui">
+                        <label class="form-check-label" for="montage_oui">🔲 Oui, je suis intéressé(e)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="fiche[reemploi_montage]" id="montage_non" value="non">
+                        <label class="form-check-label" for="montage_non">🔲 Non</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="section-title">✅ Lors du démontage :</div>
+                <div class="checkbox-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="fiche[reemploi_demontage]" id="demontage_oui" value="oui">
+                        <label class="form-check-label" for="demontage_oui">🔲 Oui, je suis intéressé(e)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="fiche[reemploi_demontage]" id="demontage_non" value="non">
+                        <label class="form-check-label" for="demontage_non">🔲 Non</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="commentaires" class="form-label">Commentaires éventuels :</label>
+                <textarea id="commentaires" name="fiche[commentaires]" class="form-control"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+        </form>
+    </div>
+    
+    <a href="{{ path('app_evenement_detail', {'id': evenement.id}) }}" class="floating-home-button">
+        Retour
+    </a>
+{% endblock %}
+ 

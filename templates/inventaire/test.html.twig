@@ -1,0 +1,424 @@
+{# templates/admin/custom_dashboard.html.twig #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>RE'UP - Inventaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+        }
+         .sidebar-toggle {
+             display: none;
+             background: none;
+             border: none;
+             font-size: 24px;
+             cursor: pointer;
+             margin-right: 16px;
+             color: white;
+         }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 250px;
+                background-color: #222;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 1000;
+                overflow-y: auto;
+                display: none;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-content {
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease-in-out;
+            }
+
+            .sidebar.open .sidebar-content {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.4);
+                z-index: 999;
+            }
+            .search-bar input {
+                font-size: 16px !important;
+            }
+            .overlay.show {
+                display: block;
+            }
+            .ea-header {
+                width: 100% !important;
+                margin-left: 0 !important;
+            }
+        }
+
+
+
+
+    .ea-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: calc(100% - 220px);
+            margin-left: 220px;
+            height: 40px;
+            z-index: 1000;
+        }
+
+        .ea-user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ea-user-menu__name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+
+        .ea-user-menu__name svg {
+            margin-right: 6px;
+        }
+
+        .ea-user-menu__dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            min-width: 140px;
+            display: none;
+            flex-direction: column;
+            padding: 8px 0;
+            z-index: 1100;
+        }
+
+        .ea-header a.position-relative {
+            margin-right: 16px;
+        }
+
+        .ea-user-menu__dropdown a {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #d00;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .ea-user-menu__dropdown a:hover {
+            background-color: #f8d7da;
+            color: #a00;
+        }
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .sidebar nav a {
+            text-decoration: none;
+            color: #000;
+            font-weight: 600;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-icon {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+
+        .cart-count-badge {
+            position: absolute;
+            top: -2px;
+            right: -6px;
+            background-color: red;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 50%;
+            padding: 2px 6px;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .sidebar nav a:hover {
+            color: #5f4b8b;
+        }
+
+        .content {
+            flex-grow: 1;
+            padding: 40px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 150px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px;
+            color: black;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card img {
+            height: 65px;
+            margin-bottom: 10px;
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .card.nouveaute     { background: #cbb9d3; }
+        .card.bois          { background: #c7d1ec; }
+        .card.metal         { background: #eb9780; }
+        .card.mobilier      { background: #f49b6d; }
+        .card.textile       { background: #f9e6a8; }
+        .card.mode-emploi   { background: #bbaac7; }
+
+        .hidden-matiere {
+            display: none;
+        }
+
+        {% set couleurs = [
+            '#fddde6', '#d3e9f9', '#d9f8cb', '#fce7b2', '#e6d3f9',
+            '#b2e2f2', '#ffe1e0', '#e0f4cb', '#f9d9f9', '#d0e7f9',
+            '#ffecd2', '#d5f0e3', '#f7c9c9', '#c9eaf7', '#f1f0c2',
+            '#d6e5ff', '#f3dde6', '#c4f5f3', '#ffefcf', '#dfc8f1', '#f6deec'
+        ] %}
+        {% for i in 1..couleurs|length %}
+        .card.matiere-{{ i }} { background: {{ couleurs[i-1] }}; }
+        {% endfor %}
+    </style>
+</head>
+<body>
+
+<header class="ea-header">
+
+    <div class="cart-icon">
+        <a href="{{ path('app_recherche_inventaire_filiere') }}">
+            <i class="bi bi-search fs-5 text-dark"></i>
+        </a>
+    </div>
+
+    <div class="cart-icon">
+        <a href="{{ path('app_filiere_panier') }}">
+            <i class="bi bi-cart3 text-dark" style="font-size: 20px;"></i>
+            {% if app.user and app.user.panier and app.user.panier.elements|length > 0 %}
+                <span class="cart-count-badge">{{ app.user.panier.elements|length }}</span>
+            {% endif %}
+        </a>
+    </div>
+
+    {# 
+        <div class="cart-icon">
+            <a href="{{ path('app_mes_reservations') }}">
+                <i class="bi bi-hourglass fs-5 text-dark"></i>
+            </a>
+        </div>
+    #}
+
+
+    <div class="ea-user-menu" id="userMenuToggle" tabindex="0">
+            <span class="ea-user-menu__name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                </svg>
+                Mon compte ▼
+            </span>
+        <div class="ea-user-menu__dropdown" id="userMenuDropdown">
+            <a href="{{ path('app_profil') }}">Mon profil</a>
+            <a href="{{ path('app_mes_reservations') }}">Mes commandes</a>
+            <a href="/logout">Déconnexion</a>
+        </div>
+    </div>
+</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-content">
+            <div class="logo"><img src="{{ asset('images/logoreuptrans.png') }}" style="height: 110px;"></div>
+            <nav>
+                <a href="#"><img src="{{ asset('images/inv-nouv.png') }}" style="height: 20px;"> Nouveauté</a>
+                <a href="{{ path('inventaire_liste', { materiau: 'Bois' }) }}">
+                    <img src="{{ asset('images/inv-bois.png') }}" style="height: 20px;"> Bois</a>
+                <a href="{{ path('inventaire_liste', { materiau: 'Métal' }) }}">
+                    <img src="{{ asset('images/inv-metal.png') }}" style="height: 20px;"> Métal</a>
+                <a href="{{ path('inventaire_liste', { materiau: 'Mobilier' }) }}"><img src="{{ asset('images/inv-table2.png') }}" style="height: 20px;"> Mobilier</a>
+                <a href="{{ path('inventaire_liste', { materiau: 'Textile' }) }}">
+                    <img src="{{ asset('images/inv-textile.png') }}" style="height: 20px;"> Textile</a>
+                <a href="#"><img src="{{ asset('images/mode-emploi.png') }}" style="height: 20px;"> Mode d'emploi</a>
+                <a href="{{ path('app_contact') }}"><img src="{{ asset('images/mail.png') }}" style="height: 20px;"> Contact</a>
+            </nav>
+        </div>
+        {# <div class="bottom">♻️ Réemploi<br><strong>RE'UP</strong></div> #}
+    </aside>
+
+    <main class="content">
+        <div class="title">Inventaire</div>
+
+        <div class="search-bar">
+            <input type="text" placeholder="Rechercher un matériau...">
+        </div>
+
+        <div class="grid" id="matiereGrid">
+            <a href="{{ path('inventaire_liste', { materiau: 'Bois' }) }}" class="card bois" data-matiere="bois"><img src="{{ asset('images/inv-bois.png') }}"><span>BOIS</span></a>
+            <a href="{{ path('inventaire_liste', { materiau: 'Métal' }) }}" class="card metal" data-matiere="métal"><img src="{{ asset('images/inv-metal.png') }}"><span>MÉTAL</span></a>
+            <a href="{{ path('inventaire_liste', { materiau: 'Mobilier' }) }}" class="card mobilier" data-matiere="mobilier"><img src="{{ asset('images/inv-table.png') }}"><span>MOBILIER</span></a>
+            <a href="{{ path('inventaire_liste', { materiau: 'textile' }) }}" class="card textile" data-matiere="textile"><img src="{{ asset('images/inv-textile.png') }}"><span>TEXTILE</span></a>
+            <a href="#" class="card nouveaute" data-matiere="nouveauté"><img src="{{ asset('images/inv-nouv.png') }}"><span>NOUVEAUTÉ</span></a>
+            <a href="#" class="card mode-emploi" data-matiere="mode d'emploi"><span>MODE D'EMPLOI</span><img src="{{ asset('images/logoreuptrans.png') }}" style="height: 100px;"></a>
+
+            {# Cartes cachées avec couleurs uniques #}
+            {% set matieres = [
+                'Rotin et acier', 'Mélaminé', 'MDF', 'Bois massif', 'Plastique',
+                'Métal, textile', 'Métal, verre, bois', 'Miroir, métal', 'Gazon synthétique', 'Lino',
+                'Aggloméré', 'Contreplaqué', 'Moquette', 'Mélaminé et aggloméré',
+                'Aggloméré et contreplaqué', 'Métal et verre', 'PVC et verre', 'Coton gratté',
+                'MDF et lino', 'Bâche', 'Pin', 'Panneaux et tasseaux'
+            ] %}
+            {% for matiere in matieres %}
+                <a href="{{ path('inventaire_liste', { materiau: matiere }) }}" class="card hidden-matiere matiere-{{ loop.index }}" data-matiere="{{ matiere|lower }}">
+                    <img src="{{ asset('images/recycle.png') }}" alt="{{ matiere }}">
+                    <span>{{ matiere|upper }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<script>
+    const input = document.querySelector('.search-bar input');
+    const cards = document.querySelectorAll('.grid .card');
+    input.addEventListener('input', function () {
+        const q = this.value.toLowerCase().trim();
+        cards.forEach(card => {
+            const label = card.getAttribute('data-matiere') || '';
+            if (q === '') {
+                if (card.classList.contains('hidden-matiere')) {
+                    card.style.display = 'none';
+                } else {
+                    card.style.display = 'flex';
+                }
+            } else {
+                if (label.includes(q)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        });
+    });
+</script>
+<script>
+    const userMenuToggle = document.getElementById('userMenuToggle');
+    const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+    userMenuToggle.addEventListener('click', function () {
+        const isVisible = userMenuDropdown.style.display === 'flex';
+        userMenuDropdown.style.display = isVisible ? 'none' : 'flex';
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!userMenuToggle.contains(e.target)) {
+            userMenuDropdown.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

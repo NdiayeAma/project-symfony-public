@@ -1,0 +1,183 @@
+{% block body %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            table-layout: fixed; /* Ensures columns are sized as per specified widths */
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px; /* Reduced font size to fit more text */
+            word-wrap: break-word; /* Ensures text breaks to fit within cell */
+        }
+
+        th {
+            background-color: #f8f8f8;
+            color: #333;
+        }
+
+        td {
+            background-color: #fff;
+        }
+
+        /* Define fixed widths for each column */
+        th:nth-child(1), td:nth-child(1) { width: 12%; } /* Nom de l'entreprise */
+        th:nth-child(2), td:nth-child(2) { width: 8%; }  /* Hall */
+        th:nth-child(3), td:nth-child(3) { width: 10%; } /* Numéro de stand */
+        th:nth-child(4), td:nth-child(4) { width: 15%; } /* Contact constructeur */
+        th:nth-child(5), td:nth-child(5) { width: 10%; } /* Formulaire RSE téléchargé */
+        th:nth-child(6), td:nth-child(6) { width: 10%; } /* Matériaux à donner */
+        th:nth-child(7), td:nth-child(7) { width: 10%; } /* Bois à donner */
+        th:nth-child(8), td:nth-child(8) { width: 8%; }  /* Types de bois */
+        th:nth-child(9), td:nth-child(9) { width: 8%; }  /* Quantités de bois */
+        th:nth-child(10), td:nth-child(10) { width: 8%; } /* Quantité de mobilier */
+        th:nth-child(11), td:nth-child(11) { width: 8%; } /* Autres matériaux */
+        th:nth-child(12), td:nth-child(12) { width: 8%; } /* Commentaires */
+        th:nth-child(13), td:nth-child(13) { width: 8%; } /* Confirmation */
+        th:nth-child(14), td:nth-child(14) { width: 8%; } /* Réception */
+        th:nth-child(15), td:nth-child(15) { width: 8%; } /* Sensibilisation */
+
+        
+
+        h1 {
+            text-align: center;
+            margin-top: 10px;
+            color: #3565AE;
+        }
+        .logo-container {
+       /* display: flex;*/
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Align at the same height */
+        margin-bottom: 20px;
+    }
+
+   /* .logo-left, .logo-right {
+        max-height: 100px;  Ensures the logos have the same height 
+        width: auto;  Keeps the aspect ratio 
+        /* margin: 0 10px;  Adds a small space between the logos 
+    }
+    */
+
+        ul {
+            page-break-inside: avoid;
+        }
+
+        .contact-info {
+            text-align: center;
+            font-size: 12px;
+            color: #333;
+            width: 100%;
+            background-color: white;
+            padding: 10px 0;
+            page-break-before: always;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+    </style>
+<div class="logo-container">
+            <img src="{{ base64Image }}" alt="Logo Société 1" class="logo-left">
+          <!--  <img src= base64Image2  alt="Logo Société 2" class="logo-right"> -->
+        </div>
+    <div class="content">
+        <div class="header">
+            
+            {% if datedujour %}
+                <p>Date sélectionnée : {{ datedujour|date('d F Y') }}</p>
+            {% else %}
+                <h2>Nombre total de formulaires RSE complétés par hall</h2>
+                <ul>
+                    {% for hall, total in totalDonationsByHall %}
+                        <li>{{ hall }} : {{ total }} </li>
+                    {% endfor %}
+                </ul>
+                <h2>Total : {{ totalGeneralDonations }}</h2>
+            {% endif %}
+        
+
+        <!-- Section ajoutée : Donations à la date sélectionnée (si applicable) -->
+        {% if datedujour %}
+        <h2>Nombre total de formulaires RSE complétés par hall</h2>
+            <ul>
+                {% for hall, total in donationsByHallOnDate %}
+                    <li>{{ hall }} : {{ total }} </li>
+                {% endfor %}
+            </ul>
+            <h2>Total : {{ totalDonationsOnDate }}</h2>
+        {% endif %}
+        </div>
+        <!-- Table existante : Liste des donations -->
+        <table>
+            <thead>
+                <tr>
+                    {% if '0' in selectedColumns %}<th>Nom de l'entreprise</th>{% endif %}
+                    {% if '1' in selectedColumns %}<th>Hall</th>{% endif %}
+                    {% if '2' in selectedColumns %}<th>Numéro de stand</th>{% endif %}
+                    {% if '3' in selectedColumns %}<th>Contact constructeur</th>{% endif %}
+                    {% if '4' in selectedColumns %}<th>Formulaire RSE téléchargé</th>{% endif %}
+                    {% if '5' in selectedColumns %}<th>Matériaux à donner</th>{% endif %}
+                    {% if '6' in selectedColumns %}<th>Bois à donner</th>{% endif %}
+                    {% if '7' in selectedColumns %}<th>Types de bois</th>{% endif %}
+                    {% if '8' in selectedColumns %}<th>Quantités de bois</th>{% endif %}
+                    {% if '9' in selectedColumns %}<th>Quantité de mobilier</th>{% endif %}
+                    {% if '10' in selectedColumns %}<th>Autres matériaux (quantité)</th>{% endif %}
+                    {% if '11' in selectedColumns %}<th>Commentaires</th>{% endif %}
+                    {% if '12' in selectedColumns %}<th>Confirmation</th>{% endif %}
+                    {% if '13' in selectedColumns %}<th>Réception</th>{% endif %}
+                    {% if '14' in selectedColumns %}<th>Sensibilisation</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for hallName, donations in donationsByHall %}
+                    <tr>
+                        <td colspan="{{ selectedColumns|length }}"><strong>{{ hallName }}</strong></td>
+                    </tr>
+                    {% for donation in donations %}
+                        <tr>
+                            {% if '0' in selectedColumns %}<td>{{ donation.companyName }}</td>{% endif %}
+                            {% if '1' in selectedColumns %}<td>{{ donation.Hallentity }}</td>{% endif %}
+                            {% if '2' in selectedColumns %}<td>{{ donation.aisleBoothNumber }}</td>{% endif %}
+                            {% if '3' in selectedColumns %}<td>{{ donation.contactBuilder }}</td>{% endif %}
+                            {% if '4' in selectedColumns %}<td>{{ donation.csrFormDownloaded ? 'Oui' : 'Non' }}</td>{% endif %}
+                            {% if '5' in selectedColumns %}<td>{{ donation.donateMaterials ? 'Oui' : 'Non' }}</td>{% endif %}
+                            {% if '6' in selectedColumns %}<td>{{ donation.donateWood ? 'Oui' : 'Non' }}</td>{% endif %}
+                            {% if '7' in selectedColumns %}<td>{{ donation.woodTypes ? donation.woodTypes|join(', ') : 'N/A' }}</td>{% endif %}
+                            {% if '8' in selectedColumns %}<td>{{ donation.woodQuantities ? donation.woodQuantities|join(', ') : 'N/A' }}</td>{% endif %}
+                            {% if '9' in selectedColumns %}<td>{{ donation.furnitureQuantity is not null ? donation.furnitureQuantity : 'N/A' }}</td>{% endif %}
+                            {% if '10' in selectedColumns %}<td>{{ donation.otherMaterialsQuantity is not null ? donation.otherMaterialsQuantity : 'N/A' }}</td>{% endif %}
+                            {% if '11' in selectedColumns %}<td>{{ donation.comments is not null ? donation.comments : 'Pas de commentaires' }}</td>{% endif %}
+                            {% if '12' in selectedColumns %}<td>{{ donation.confirmation ? 'Oui' : 'Non' }}</td>{% endif %}
+                            {% if '13' in selectedColumns %}<td>{{ donation.reception ? 'Oui' : 'Non' }}</td>{% endif %}
+                            {% if '14' in selectedColumns %}<td>{{ donation.sensibilisation ? 'Oui' : 'Non' }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="contact-info">
+            <strong>RE’UP SAS</strong><br>
+            2 square vitruve BAL 14.08 75020 Paris France<br>
+            contact@bereup.com – 06 68 83 20 98<br>
+            <a href="http://www.bereup.com">www.bereup.com</a>
+        </div>
+    </div>
+{% endblock %}

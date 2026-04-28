@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualisation HTML</title>
+</head>
+<body>
+    <h1>Photos par Centre de Tri</h1>
+
+    {% for centre, photos in photosByCentreDetri %}
+        <h2>{{ centre }}</h2>
+        <ul>
+            {% for photo in photos %}
+                <li>
+                    <strong>{{ photo.objetPhoto.getNom() }}</strong><br>
+                    <img src="{{ photo.base64String }}" alt="{{ photo.objetPhoto.getNom() }}">
+                </li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+
+    <hr>
+    <img src="{{ base64Image }}" alt="Logo 1">
+    <img src="{{ base64Image2 }}" alt="Logo 2">
+    <img src="{{ base64Image3 }}" alt="Logo 3">
+
+    <p>Date du jour : {{ datedujour }}</p>
+</body>
+</html>

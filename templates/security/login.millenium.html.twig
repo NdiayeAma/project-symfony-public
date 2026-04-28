@@ -1,0 +1,341 @@
+{% extends 'baseloginsansdetection.html.twig' %}
+
+{% block title %}Connexion - Millenium{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #4D5D8C;
+        --primary-dark: #3A4A7A;
+        --accent: #FF6B6B;
+        --light: #F8F9FA;
+        --dark: #343A40;
+        --gray: #6C757D;
+        --border-radius: 8px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        background-color: var(--primary);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    .login-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        width: 100%;
+        max-width: 1000px;
+        display: flex;
+        transition: transform 0.3s ease;
+    }
+
+    .login-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .login-hero {
+        background-color: var(--light);
+        padding: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+    }
+
+    .login-hero img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .login-form {
+        padding: 3rem;
+        flex: 1;
+    }
+
+    .form-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        position: relative;
+        font-size: 1.5rem;
+    }
+
+    .form-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background-color: var(--accent);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(77, 93, 140, 0.2);
+        outline: none;
+    }
+
+    .btn-login {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: background-color 0.3s;
+        width: 100%;
+    }
+
+    .btn-login:hover {
+        background-color: var(--primary-dark);
+    }
+
+    .footer {
+        background-color: #2C3E50;
+        color: white;
+        padding: 3rem 0 1.5rem;
+    }
+
+    .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .footer-brand h2 {
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+        color: white;
+    }
+
+    .footer-brand p {
+        color: #BDC3C7;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .footer-links h3 {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+
+    .footer-links h3::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 30px;
+        height: 2px;
+        background-color: var(--accent);
+    }
+
+    .footer-links ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .footer-links li {
+        margin-bottom: 0.5rem;
+    }
+
+    .footer-links a {
+        color: #BDC3C7;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+        color: white;
+    }
+
+    .footer-contact p {
+        margin-bottom: 0.5rem;
+        color: #BDC3C7;
+    }
+
+    .footer-contact a {
+        color: #BDC3C7;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .footer-contact a:hover {
+        color: white;
+    }
+
+    .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+        text-align: center;
+        color: #7F8C8D;
+        font-size: 0.9rem;
+    }
+
+    .footer-bottom a {
+        color: #BDC3C7;
+        text-decoration: none;
+        margin: 0 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .login-card {
+            flex-direction: column;
+        }
+        
+        .login-hero {
+            display: none;
+        }
+        
+        .login-form {
+            padding: 2rem;
+        }
+        
+        .footer-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="login-container">
+    <div class="login-card">
+        <div class="login-hero">
+            <img src="{{ asset('images/logomillenium.png') }}" alt="Millenium - Nettoyage Premium">
+        </div>
+        
+        <div class="login-form">
+            <form method="post">
+                {% if error %}
+                    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                {% endif %}
+
+                {% if app.user %}
+                    <div class="mb-3">
+                        Vous êtes connecté en tant que {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Déconnexion</a>
+                    </div>
+                {% endif %}
+
+                <h2 class="form-title">Connexion</h2>
+
+                <div class="form-group">
+                    <label class="form-label" for="inputLogin">Identifiant</label>
+                    <input type="text" value="{{ last_username }}" name="login" id="inputLogin" class="form-control" autocomplete="username" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="inputPassword">Mot de passe</label>
+                    <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button class="btn-login" type="submit">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>MILLENIUM</h2>
+                <p>LE NETTOYAGE PREMIUM</p>
+                <p>Entretien de locaux – Salons, Expositions, Opérations évènementielles, Gestion de site globale – Collecte et Valorisation des déchets.</p>
+            </div>
+
+            <div class="footer-links">
+                <h3>NOS EXPERTISES</h3>
+                <ul>
+                    <li><a href="#">Nettoyage industriel</a></li>
+                    <li><a href="#">Gestion des déchets</a></li>
+                    <li><a href="#">Services événementiels</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h3>NOS ENGAGEMENTS</h3>
+                <ul>
+                    <li><a href="#">Développement durable</a></li>
+                    <li><a href="#">Qualité de service</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h3>CONTACT</h3>
+                <p><a href="mailto:info@millenium-sas.com">info@millenium-sas.com</a></p>
+                <p><a href="tel:+330160197272">(+33) 01 60 19 72 72</a></p>
+                <p>12 / 14 rue Ampère<br>Zane Artisanale<br>91430 IGNY</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>Copyright © 2025 - Millenium SAS, Tous droits réservés.</p>
+            <p>
+                <a href="#">Mentions Légales</a> | 
+                <a href="#">Contact</a> | 
+                <a href="#">Recrutement</a>
+            </p>
+        </div>
+    </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mobile-detect/1.4.5/mobile-detect.min.js"></script>
+    <script>
+        var md = new MobileDetect(window.navigator.userAgent);
+
+        // Vérifier si c'est un téléphone
+        if (md.phone()) {
+            // Afficher le formulaire mobile et masquer le formulaire desktop
+            document.querySelector('.mobile-form').style.display = 'block';
+        } else {
+            // Afficher le formulaire desktop et masquer le formulaire mobile
+            document.querySelector('.desktop-form').style.display = 'block';
+        }
+    </script>
+{% endblock %}

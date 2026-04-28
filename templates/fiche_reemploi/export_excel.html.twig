@@ -1,0 +1,241 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Export des fiches de réemploi{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1>Export des fiches de réemploi</h1>
+        <div class="mb-3">
+            <button id="exportExcel" class="btn btn-primary">Exporter en Excel</button>
+        </div>
+
+        <!-- Tableau des Bois -->
+        <h2 class="h4 mb-3">Bois</h2>
+        <table class="table mb-4" id="reemploiBoisTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom Déco</th>
+                    <th>Nom Exposant</th>
+                    <th>Numéro Stand</th>
+                    <th>Phase</th>
+                    <th>Date RDV</th>
+                    <th>Don Bois</th>
+                    <th>Type de Bois</th>
+                    <th>Format de Bois</th>
+                    <th>Volume de Bois</th>
+                    <th>Poids (kg)</th>
+                    <th>Nombre de Panneaux</th>
+                    <th>Nombre de Palettes</th>
+                    <th>Fiche Technique</th>
+                    <th>Confirmation</th>
+                    <th>Réception</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fiche in fiches %}
+                    {% if fiche.typeBois is empty or fiche.typeBois is null %}
+                        <tr>
+                            <td>{{ fiche.id }}</td>
+                            <td>{{ fiche.ficheDeco.nom }}</td>
+                            <td>{{ fiche.ficheDeco.nomExposant }}</td>
+                            <td>{{ fiche.ficheDeco.numeroStand }}</td>
+                            <td>{{ fiche.phase }}</td>
+                            <td>{{ fiche.dateRdv ? fiche.dateRdv|date('d/m/Y') : 'N/A' }}</td>
+                            <td data-value="{{ fiche.donBois }}">{{ fiche.donBois ? 'Oui' : 'Non' }}</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td data-value="{{ fiche.confirmation }}">{{ fiche.confirmation ? 'Oui' : 'Non' }}</td>
+                            <td data-value="{{ fiche.reception }}">{{ fiche.reception ? 'Oui' : 'Non' }}</td>
+                        </tr>
+                    {% else %}
+                        {% for typeBois in fiche.typeBois %}
+                            <tr>
+                                <td>{{ fiche.id }}</td>
+                                <td>{{ fiche.ficheDeco.nom }}</td>
+                                <td>{{ fiche.ficheDeco.nomExposant }}</td>
+                                <td>{{ fiche.ficheDeco.numeroStand }}</td>
+                                <td>{{ fiche.phase }}</td>
+                                <td>{{ fiche.dateRdv ? fiche.dateRdv|date('d/m/Y') : 'N/A' }}</td>
+                                <td data-value="{{ fiche.donBois }}">{{ fiche.donBois ? 'Oui' : 'Non' }}</td>
+                                <td>{{ typeBois }}</td>
+                                <td>{{ fiche.formatBois is not null and fiche.formatBois[typeBois] is defined ? fiche.formatBois[typeBois] : 'N/A' }}</td>
+                                <td>{{ fiche.volumeBois is not null and fiche.volumeBois[typeBois] is defined ? fiche.volumeBois[typeBois] : 'N/A' }}</td>
+                                <td>{{ fiche.poidsBois is not null and fiche.poidsBois[typeBois] is defined ? fiche.poidsBois[typeBois] : 'N/A' }}</td>
+                                <td>{{ fiche.nombrePanneauxBois is not null and fiche.nombrePanneauxBois[typeBois] is defined ? fiche.nombrePanneauxBois[typeBois] : 'N/A' }}</td>
+                                <td>{{ fiche.nombrePaletteBois is not null and fiche.nombrePaletteBois[typeBois] is defined ? fiche.nombrePaletteBois[typeBois] : 'N/A' }}</td>
+                                <td>{{ fiche.ficheTechniqueBois is not null and fiche.ficheTechniqueBois[typeBois] is defined and fiche.ficheTechniqueBois[typeBois] ? 'Oui' : 'Non' }}</td>
+                                <td data-value="{{ fiche.confirmation }}">{{ fiche.confirmation ? 'Oui' : 'Non' }}</td>
+                                <td data-value="{{ fiche.reception }}">{{ fiche.reception ? 'Oui' : 'Non' }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Tableau des Matériaux -->
+        <h2 class="h4 mb-3">Matériaux</h2>
+        <table class="table" id="reemploiMateriauxTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom Déco</th>
+                    <th>Nom Exposant</th>
+                    <th>Numéro Stand</th>
+                    <th>Phase</th>
+                    <th>Date RDV</th>
+                    <th>Type de Matériau</th>
+                    <th>Format de Matériau</th>
+                    <th>Volume de Matériau</th>
+                    <th>Poids (kg)</th>
+                    <th>Nombre de Panneaux</th>
+                    <th>Nombre de Palettes</th>
+                    <th>Fiche Technique</th>
+                    <th>Confirmation</th>
+                    <th>Réception</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fiche in fiches %}
+                    {% if fiche.typeMateriaux is empty or fiche.typeMateriaux is null %}
+                        <tr>
+                            <td>{{ fiche.id }}</td>
+                            <td>{{ fiche.ficheDeco.nom }}</td>
+                            <td>{{ fiche.ficheDeco.nomExposant }}</td>
+                            <td>{{ fiche.ficheDeco.numeroStand }}</td>
+                            <td>{{ fiche.phase }}</td>
+                            <td>{{ fiche.dateRdv ? fiche.dateRdv|date('d/m/Y') : 'N/A' }}</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td data-value="{{ fiche.confirmation }}">{{ fiche.confirmation ? 'Oui' : 'Non' }}</td>
+                            <td data-value="{{ fiche.reception }}">{{ fiche.reception ? 'Oui' : 'Non' }}</td>
+                        </tr>
+                    {% else %}
+                        {% for typeMateriaux in fiche.typeMateriaux %}
+                            <tr>
+                                <td>{{ fiche.id }}</td>
+                                <td>{{ fiche.ficheDeco.nom }}</td>
+                                <td>{{ fiche.ficheDeco.nomExposant }}</td>
+                                <td>{{ fiche.ficheDeco.numeroStand }}</td>
+                                <td>{{ fiche.phase }}</td>
+                                <td>{{ fiche.dateRdv ? fiche.dateRdv|date('d/m/Y') : 'N/A' }}</td>
+                                <td>{{ typeMateriaux }}</td>
+                                <td>{{ fiche.formatMateriaux is not null and fiche.formatMateriaux[typeMateriaux] is defined ? fiche.formatMateriaux[typeMateriaux] : 'N/A' }}</td>
+                                <td>{{ fiche.volumeMateriaux is not null and fiche.volumeMateriaux[typeMateriaux] is defined ? fiche.volumeMateriaux[typeMateriaux] : 'N/A' }}</td>
+                                <td>{{ fiche.poidsMateriaux is not null and fiche.poidsMateriaux[typeMateriaux] is defined ? fiche.poidsMateriaux[typeMateriaux] : 'N/A' }}</td>
+                                <td>{{ fiche.nombrePanneauxMateriaux is not null and fiche.nombrePanneauxMateriaux[typeMateriaux] is defined ? fiche.nombrePanneauxMateriaux[typeMateriaux] : 'N/A' }}</td>
+                                <td>{{ fiche.nombrePaletteMateriaux is not null and fiche.nombrePaletteMateriaux[typeMateriaux] is defined ? fiche.nombrePaletteMateriaux[typeMateriaux] : 'N/A' }}</td>
+                                <td>{{ fiche.ficheTechniqueMateriaux is not null and fiche.ficheTechniqueMateriaux[typeMateriaux] is defined and fiche.ficheTechniqueMateriaux[typeMateriaux] ? 'Oui' : 'Non' }}</td>
+                                <td data-value="{{ fiche.confirmation }}">{{ fiche.confirmation ? 'Oui' : 'Non' }}</td>
+                                <td data-value="{{ fiche.reception }}">{{ fiche.reception ? 'Oui' : 'Non' }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script>
+        document.getElementById('exportExcel').addEventListener('click', async function() {
+            const workbook = new ExcelJS.Workbook();
+            
+            // Feuille pour les bois
+            const worksheetBois = workbook.addWorksheet('Bois');
+            const tableBois = document.getElementById('reemploiBoisTable');
+            const rowsBois = tableBois.getElementsByTagName('tr');
+            
+            // En-têtes pour les bois
+            const headersBois = [
+                'ID', 'Nom Déco', 'Nom Exposant', 'Numéro Stand', 'Phase', 'Date RDV', 'Don Bois',
+                'Type de Bois', 'Format de Bois', 'Volume de Bois', 'Poids (kg)', 'Nombre de Panneaux',
+                'Nombre de Palettes', 'Fiche Technique', 'Confirmation', 'Réception'
+            ];
+            worksheetBois.addRow(headersBois);
+            
+            // Données pour les bois
+            for (let i = 1; i < rowsBois.length; i++) {
+                const cells = rowsBois[i].getElementsByTagName('td');
+                const rowData = [];
+                for (let j = 0; j < cells.length; j++) {
+                    rowData.push(cells[j]?.textContent.trim());
+                }
+                const row = worksheetBois.addRow(rowData);
+                
+                // Appliquer les couleurs aux cellules Oui/Non
+                const booleanColumns = [6, 13, 14, 15]; // Indices des colonnes avec des valeurs Oui/Non
+                booleanColumns.forEach(colIndex => {
+                    const cell = row.getCell(colIndex + 1);
+                    if (cell.value === 'Oui') {
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF90EE90' } };
+                    } else if (cell.value === 'Non') {
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFB6C1' } };
+                    }
+                });
+            }
+            
+            // Feuille pour les matériaux
+            const worksheetMateriaux = workbook.addWorksheet('Matériaux');
+            const tableMateriaux = document.getElementById('reemploiMateriauxTable');
+            const rowsMateriaux = tableMateriaux.getElementsByTagName('tr');
+            
+            // En-têtes pour les matériaux
+            const headersMateriaux = [
+                'ID', 'Nom Déco', 'Nom Exposant', 'Numéro Stand', 'Phase', 'Date RDV',
+                'Type de Matériau', 'Format de Matériau', 'Volume de Matériau', 'Poids (kg)',
+                'Nombre de Panneaux', 'Nombre de Palettes', 'Fiche Technique', 'Confirmation', 'Réception'
+            ];
+            worksheetMateriaux.addRow(headersMateriaux);
+            
+            // Données pour les matériaux
+            for (let i = 1; i < rowsMateriaux.length; i++) {
+                const cells = rowsMateriaux[i].getElementsByTagName('td');
+                const rowData = [];
+                for (let j = 0; j < cells.length; j++) {
+                    rowData.push(cells[j]?.textContent.trim());
+                }
+                const row = worksheetMateriaux.addRow(rowData);
+                
+                // Appliquer les couleurs aux cellules Oui/Non
+                const booleanColumns = [12, 13, 14]; // Indices des colonnes avec des valeurs Oui/Non
+                booleanColumns.forEach(colIndex => {
+                    const cell = row.getCell(colIndex + 1);
+                    if (cell.value === 'Oui') {
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF90EE90' } };
+                    } else if (cell.value === 'Non') {
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFB6C1' } };
+                    }
+                });
+            }
+            
+            // Ajuster la largeur des colonnes pour les deux feuilles
+            [worksheetBois, worksheetMateriaux].forEach(worksheet => {
+                worksheet.columns.forEach(column => {
+                    column.width = 15;
+                });
+            });
+            
+            // Générer le fichier Excel
+            const buffer = await workbook.xlsx.writeBuffer();
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'fiches_reemploi.xlsx';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+    </script>
+{% endblock %} 

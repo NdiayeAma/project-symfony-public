@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inventaire Catalogue - REUP{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>{% if titre_page is defined %}{{ titre_page }}{% else %}Inventaire Catalogue{% endif %}</h1>
+    
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+    
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="form-inline">
+                <div class="form-group mr-2">
+                    <label for="evenement" class="mr-2">Événement:</label>
+                    <select name="evenement" id="evenement" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tous les événements</option>
+                        {% for e in evenements %}
+                            <option value="{{ e.id }}" {% if evenement_selected and evenement_selected.id == e.id %}selected{% endif %}>
+                                {{ e.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-4 text-right">
+            {% if evenement_selected %}
+                <a href="{{ path('app_inventaire_catalogue_new') }}?evenement={{ evenement_selected.id }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter pour {{ evenement_selected.nom }}
+                </a>
+            {% else %}
+                <a href="{{ path('app_inventaire_catalogue_new') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Hall</th>
+                    <th>Titre</th>
+                    <th>Localisation</th>
+                    <th>Quantité Début</th>
+                    <th>Quantité Fin</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                    {% if inventaires is empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">Aucun inventaire trouvé</td>
+                        </tr>
+                    {% else %}
+                        {% for inventaire in inventaires %}
+                            <tr>
+                                <td>{{ inventaire.id }}</td>
+                                <td>{{ inventaire.hall ? inventaire.hall.nom : '-' }}</td>
+                                <td>{{ inventaire.titre }}</td>
+                                <td>{{ inventaire.localisation }}</td>
+                                <td>{{ inventaire.quantiteDebut }}</td>
+                                <td>{{ inventaire.quantiteFin }}</td>
+                                <td>
+                                <div class="btn-group">
+                                    <a href="{{ path('app_inventaire_catalogue_show', {'id': inventaire.id}) }}" class="btn btn-info">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                    <a href="{{ path('app_inventaire_catalogue_edit', {'id': inventaire.id}) }}" class="btn btn-warning">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </a>
+                                    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteModal{{ inventaire.id }}">
+                                        <i class="fas fa-trash"></i> Supprimer
+                                    </button>
+                                </div>
+                                
+                                <!-- Modal de confirmation de suppression -->
+                                <div class="modal fade" id="deleteModal{{ inventaire.id }}" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="deleteModalLabel">Confirmation de suppression</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Êtes-vous sûr de vouloir supprimer l'inventaire "{{ inventaire.titre }}" ?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                                                <form action="{{ path('app_inventaire_catalogue_delete', {'id': inventaire.id}) }}" method="post">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ inventaire.id) }}">
+                                                    <button type="submit" class="btn btn-danger">Confirmer</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
